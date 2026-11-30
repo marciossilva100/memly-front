@@ -41,6 +41,7 @@
   "added_successfully": "تمت الإضافة بنجاح",
   "add_category": "إضافة مجموعة",
   "train_selected_categories": "تدريب ({{count}})",
+  "multi_category_select_hint": "اضغط مطولاً على البطاقة لتحديد عدة فئات وتدريبها معًا.",
   "first_category_hint": "اضغط هنا لإنشاء مجموعتك!",
   "home_next_step_add_phrases": "أضف عبارات إلى هذه الفئة لتبدأ الدراسة.",
   "home_next_step_add_phrases_cta": "إضافة عبارات",

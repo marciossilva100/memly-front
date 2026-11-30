@@ -41,6 +41,7 @@
   "added_successfully": "添加成功",
   "add_category": "添加牌组",
   "train_selected_categories": "训练 ({{count}})",
+  "multi_category_select_hint": "长按卡片可选择多个分类一起训练。",
   "first_category_hint": "点击这里创建你的牌组！",
   "home_next_step_add_phrases": "在此分类中添加短语，开始学习吧。",
   "home_next_step_add_phrases_cta": "添加短语",

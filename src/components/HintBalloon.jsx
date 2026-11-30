@@ -32,7 +32,7 @@ const decisaoNestaCarga = new Map();
 // um elemento que não é o foco principal da tela, sumindo sozinho em poucos
 // segundos, passava despercebido fácil. Fica até o usuário tocar nele pra
 // fechar.
-export default function HintBalloon({ storageKey, children, direcao = "baixo", fecharAoInteragir = false }) {
+export default function HintBalloon({ storageKey, children, direcao = "baixo", fecharAoInteragir = false, aoMudarVisibilidade }) {
     const { user } = useAuth();
     const userId = user?.id;
 
@@ -57,6 +57,16 @@ export default function HintBalloon({ storageKey, children, direcao = "baixo", f
             localStorage.setItem(chaveDica(storageKey, userId), "1");
         }
     }, [userId, visivel, storageKey]);
+
+    // Avisa o componente pai sempre que a decisão de mostrar mudar (na
+    // montagem - já viu ou não - e ao fechar) - só precisa pra quem reserva
+    // espaço em volta do balão (ex: card vizinho numa lista) e precisa saber
+    // se esse espaço ainda é necessário, sem duplicar a leitura do
+    // localStorage por fora.
+    useEffect(() => {
+        aoMudarVisibilidade?.(visivel);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [visivel]);
 
     // Fecha e já atualiza decisaoNestaCarga - sem isso, fechar só mudava o
     // estado do React (visivel=false), mas o mapa de módulo continuava com

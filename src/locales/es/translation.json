@@ -41,6 +41,7 @@
   "added_successfully": "Agregado con éxito",
   "add_category": "Agregar mazo",
   "train_selected_categories": "Entrenar ({{count}})",
+  "multi_category_select_hint": "Mantén pulsada una tarjeta para seleccionar varias categorías y entrenarlas juntas.",
   "first_category_hint": "¡Toca aquí para crear tu mazo!",
   "home_next_step_add_phrases": "Añade frases a esta categoría para empezar a estudiar.",
   "home_next_step_add_phrases_cta": "Añadir frases",

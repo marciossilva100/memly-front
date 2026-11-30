@@ -41,6 +41,7 @@
   "added_successfully": "正常に追加されました",
   "add_category": "デッキを追加",
   "train_selected_categories": "学習 ({{count}})",
+  "multi_category_select_hint": "カードを長押しすると複数のカテゴリーを選んで一緒に練習できます。",
   "first_category_hint": "ここをタップしてデッキを作成しましょう！",
   "home_next_step_add_phrases": "このカテゴリーにフレーズを追加して学習を始めましょう。",
   "home_next_step_add_phrases_cta": "フレーズを追加",

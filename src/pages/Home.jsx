@@ -9,6 +9,7 @@ import ModalSucesso from '../components/ModalSucesso';
 import PremiumModal from '../components/PremiumModal'
 import LimiteDiarioModal from '../components/LimiteDiarioModal';
 import ModalConfirm from '../components/ModalConfirm';
+import MultiCategoriaHintBalloon from '../components/MultiCategoriaHintBalloon';
 import { useAuth } from "../context/AuthContext";
 import { useTranslation } from "react-i18next";
 import { treinoStatsCache } from "../utils/treinoStatsCache";
@@ -125,6 +126,20 @@ export default function Home() {
     // sem relação nenhuma com isso.
     const [modoSelecao, setModoSelecao] = useState(false);
     const [categoriasParaTreinar, setCategoriasParaTreinar] = useState([]);
+    // Dica de seleção múltipla (pressionar e segurar) - só faz sentido com
+    // 2+ categorias pra combinar, depois que os outros guias de onboarding já
+    // passaram (nunca empilha vários balões ao mesmo tempo), e nunca durante
+    // o próprio modo de seleção (o card já está mostrando outra coisa ali).
+    const mostrarGuiaMultiCategoria = !categoriasLoading && !mostrarGuiaCategoria && !mostrarGuiaAdicionarFrases && !mostrarGuiaTreinar && !modoSelecao && categorias.length >= 2;
+    // Reportado pelo próprio HintBalloon (aoMudarVisibilidade) - true só
+    // quando ele de fato está renderizado na tela (nem sempre bate com
+    // mostrarGuiaMultiCategoria: esse balão já pode ter sido visto antes, e
+    // só o HintBalloon sabe disso, via localStorage). Usado só pra reservar
+    // (ou não) o espaço extra embaixo do 1º card - sem isso, sobrava um vão
+    // vazio sempre que mostrarGuiaMultiCategoria desse true mas o balão já
+    // tivesse sido dispensado antes.
+    const [dicaMultiCategoriaVisivel, setDicaMultiCategoriaVisivel] = useState(false);
+    const reservarEspacoDicaMultiCategoria = mostrarGuiaMultiCategoria && dicaMultiCategoriaVisivel;
     const pressaoLongaTimer = useRef(null);
     const pressaoLongaDisparada = useRef(false);
     const [categoriaClick, setCategoriaClick] = useState('')
@@ -846,8 +861,24 @@ export default function Home() {
                                 onTouchStart={() => iniciarPressaoLonga(item.id)}
                                 onTouchEnd={cancelarPressaoLonga}
                                 onTouchMove={cancelarPressaoLonga}
-                                className={`relative flex bg-gray-800/50 border items-center justify-between py-3 px-4 rounded-xl shadow-lg mb-4 ${temFraseNova ? "mt-3" : ""} ${modoSelecao && categoriasParaTreinar.includes(item.id) ? "border-[#4cb8c4] bg-[#4cb8c4]/10" : "border-gray-700"}`}
+                                className={`relative flex bg-gray-800/50 border items-center justify-between py-3 px-4 rounded-xl shadow-lg ${index === 0 && reservarEspacoDicaMultiCategoria ? "mb-24" : "mb-4"} ${temFraseNova ? "mt-3" : ""} ${modoSelecao && categoriasParaTreinar.includes(item.id) ? "border-[#4cb8c4] bg-[#4cb8c4]/10" : "border-gray-700"}`}
                             >
+                                {index === 0 && mostrarGuiaMultiCategoria && (
+                                    // onClick com stopPropagation - sem isso, tocar no balão pra
+                                    // fechar também disparava o onClick do card por baixo dele
+                                    // (clicarCategoria), abrindo a categoria sem o usuário querer
+                                    // (reproduzido de verdade: fechar o balão navegava pra
+                                    // /frases/:id). O card não tem position:relative nesse
+                                    // wrapper extra, então o balão continua se posicionando
+                                    // relativo ao card (único ancestral com position definido).
+                                    <div
+                                        onClick={(e) => e.stopPropagation()}
+                                        onMouseDown={(e) => e.stopPropagation()}
+                                        onTouchStart={(e) => e.stopPropagation()}
+                                    >
+                                        <MultiCategoriaHintBalloon aoMudarVisibilidade={setDicaMultiCategoriaVisivel} />
+                                    </div>
+                                )}
                                 {temFraseNova && (
                                     // mt-3 no card (acima) reserva espaço pra esse selo não
                                     // encostar/ficar apertado contra o card anterior - com

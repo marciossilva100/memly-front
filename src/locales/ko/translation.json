@@ -41,6 +41,7 @@
   "added_successfully": "성공적으로 추가되었습니다",
   "add_category": "덱 추가",
   "train_selected_categories": "학습 ({{count}})",
+  "multi_category_select_hint": "카드를 길게 눌러 여러 카테고리를 선택하고 함께 학습할 수 있어요.",
   "first_category_hint": "여기를 눌러 덱을 만들어 보세요!",
   "home_next_step_add_phrases": "이 카테고리에 문장을 추가해서 학습을 시작하세요.",
   "home_next_step_add_phrases_cta": "문장 추가",

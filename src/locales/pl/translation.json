@@ -41,6 +41,7 @@
   "added_successfully": "Dodano pomyślnie",
   "add_category": "Dodaj talię",
   "train_selected_categories": "Trenuj ({{count}})",
+  "multi_category_select_hint": "Przytrzymaj kartę, aby wybrać kilka kategorii i trenować je razem.",
   "first_category_hint": "Dotknij tutaj, aby utworzyć swoją talię!",
   "home_next_step_add_phrases": "Dodaj zwroty do tej kategorii, aby zacząć się uczyć.",
   "home_next_step_add_phrases_cta": "Dodaj zwroty",

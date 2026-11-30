@@ -41,7 +41,6 @@
   "added_successfully": "Added successfully",
   "add_category": "Add deck",
   "train_selected_categories": "Train ({{count}})",
-  "multi_category_select_hint": "Press and hold a card to select multiple categories and train them together.",
   "first_category_hint": "Tap here to create your deck!",
   "home_next_step_add_phrases": "Add phrases to this category to start studying.",
   "home_next_step_add_phrases_cta": "Add phrases",

@@ -41,7 +41,6 @@
   "added_successfully": "Ajouté avec succès",
   "add_category": "Ajouter un paquet",
   "train_selected_categories": "Entraîner ({{count}})",
-  "multi_category_select_hint": "Appuyez longuement sur une carte pour sélectionner plusieurs catégories et les entraîner ensemble.",
   "first_category_hint": "Appuyez ici pour créer votre paquet !",
   "home_next_step_add_phrases": "Ajoutez des phrases à cette catégorie pour commencer à étudier.",
   "home_next_step_add_phrases_cta": "Ajouter des phrases",

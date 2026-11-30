@@ -41,7 +41,6 @@
   "added_successfully": "Успешно добавлено",
   "add_category": "Добавить колоду",
   "train_selected_categories": "Тренировать ({{count}})",
-  "multi_category_select_hint": "Нажмите и удерживайте карточку, чтобы выбрать несколько категорий и тренировать их вместе.",
   "first_category_hint": "Нажмите здесь, чтобы создать колоду!",
   "home_next_step_add_phrases": "Добавьте фразы в эту категорию, чтобы начать учиться.",
   "home_next_step_add_phrases_cta": "Добавить фразы",

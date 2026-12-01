@@ -1,5 +1,5 @@
 import { useParams, useNavigate } from "react-router-dom";
-import { useState, useEffect, useMemo, useRef } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { playAudio, pararAudio, vozNaturalConfiavelParaTextoIsolado } from "../utils/audioPlayer";
 import { useAuth } from "../context/AuthContext";
 import { useTranslation } from "react-i18next";
@@ -40,28 +40,9 @@ export default function TreinoPalavras() {
     // momentâneo, volta pra null sozinho.
     const [erroId, setErroId] = useState(null);
     // indiceOriginal da palavra que acabou de ser clicada CERTA - flash
-    // verde momentâneo (mesma ideia do erro, cor inversa) confirmando
-    // visualmente qual palavra foi validada antes dela sumir do banco e
-    // subir pra área de resposta - sem isso a palavra certa desaparecia na
-    // hora, sem nenhuma confirmação visual de que o clique foi "naquela"
-    // palavra específica.
+    // verde momentâneo confirmando visualmente qual palavra foi validada
+    // antes dela sumir do banco e subir pra área de resposta.
     const [acertoId, setAcertoId] = useState(null);
-    // Pulso visual na carta da frase nativa a CADA clique (certo ou
-    // errado). Destacar a PALAVRA correspondente por posição foi tentado e
-    // revertido - quebra sempre que a quantidade de palavras difere entre
-    // os dois idiomas (ex: "por favor" em português, 2 palavras, vira UMA
-    // palavra só em polonês, "proszę" - destacar só "por" por estarem na
-    // mesma posição é literalmente errado). Sem dado real de alinhamento
-    // palavra-por-palavra entre os idiomas, destacar a carta inteira é a
-    // única opção que nunca aponta pra palavra errada.
-    const [pulso, setPulso] = useState(false);
-    const destaqueTimeoutRef = useRef(null);
-
-    function dispararPulso() {
-        setPulso(true);
-        if (destaqueTimeoutRef.current) clearTimeout(destaqueTimeoutRef.current);
-        destaqueTimeoutRef.current = setTimeout(() => setPulso(false), 220);
-    }
 
     useEffect(() => () => pararAudio(), []);
 
@@ -95,8 +76,6 @@ export default function TreinoPalavras() {
         setProximoEsperado(0);
         setErroId(null);
         setAcertoId(null);
-        setPulso(false);
-        if (destaqueTimeoutRef.current) clearTimeout(destaqueTimeoutRef.current);
     }, [index]);
 
     const tokens = useMemo(() => {
@@ -151,8 +130,6 @@ export default function TreinoPalavras() {
 
     function handleClickPalavra(par) {
         if (erroId !== null || acertoId !== null) return;
-
-        dispararPulso();
 
         // forcarVozPadrao=true: testado direto na API - a voz natural
         // (OpenAI tts-1-hd) às vezes erra feio uma palavra ISOLADA e curta
@@ -243,7 +220,7 @@ export default function TreinoPalavras() {
             </p>
 
             <div
-                className={`rounded-xl p-5 mb-6 transition-all duration-150 ${pulso ? "ring-2 ring-[#4cb8c4] scale-[1.02]" : ""}`}
+                className="rounded-xl p-5 mb-6"
                 style={{ background: "linear-gradient(135deg, #233245, #0d1425)" }}
             >
                 <p className="text-white text-lg text-center">
@@ -257,7 +234,6 @@ export default function TreinoPalavras() {
                         key={i}
                         type="button"
                         onClick={() => {
-                            dispararPulso();
                             playAudio(normalizarPalavraParaAudio(palavra), user, false, null, !vozNaturalConfiavelParaTextoIsolado(user), false, null, "treinoPalavra");
                         }}
                         className="px-3 py-1.5 rounded-full bg-[#4cb8c4]/20 border border-[#4cb8c4]/50 text-[#8fdce6] text-sm hover:bg-[#4cb8c4]/30 transition-colors"

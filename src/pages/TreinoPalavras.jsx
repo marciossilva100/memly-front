@@ -1,5 +1,5 @@
 import { useParams, useNavigate } from "react-router-dom";
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { playAudio, pararAudio } from "../utils/audioPlayer";
 import { useAuth } from "../context/AuthContext";
 import { useTranslation } from "react-i18next";
@@ -46,6 +46,20 @@ export default function TreinoPalavras() {
     // hora, sem nenhuma confirmação visual de que o clique foi "naquela"
     // palavra específica.
     const [acertoId, setAcertoId] = useState(null);
+    // Pulso visual na carta da frase nativa a CADA clique (certo ou
+    // errado) - não existe mapeamento palavra-por-palavra entre o idioma
+    // nativo e o aprendido (ordem e até quantidade de palavras diferem
+    // entre os dois), então não dá pra destacar "a palavra certa" ali.
+    // Decisão explícita do usuário: a carta inteira pisca, só confirmando
+    // que o clique "ecoou" naquela frase.
+    const [pulso, setPulso] = useState(false);
+    const pulsoTimeoutRef = useRef(null);
+
+    function dispararPulso() {
+        setPulso(true);
+        if (pulsoTimeoutRef.current) clearTimeout(pulsoTimeoutRef.current);
+        pulsoTimeoutRef.current = setTimeout(() => setPulso(false), 220);
+    }
 
     useEffect(() => () => pararAudio(), []);
 
@@ -79,6 +93,8 @@ export default function TreinoPalavras() {
         setProximoEsperado(0);
         setErroId(null);
         setAcertoId(null);
+        setPulso(false);
+        if (pulsoTimeoutRef.current) clearTimeout(pulsoTimeoutRef.current);
     }, [index]);
 
     const tokens = useMemo(() => {
@@ -133,6 +149,8 @@ export default function TreinoPalavras() {
 
     function handleClickPalavra(par) {
         if (erroId !== null || acertoId !== null) return;
+
+        dispararPulso();
 
         // lado="treinoPalavra": nunca gasta nem bloqueia a cota de voz
         // natural, em qualquer plano com acesso a ela (ver audioPlayer.js +
@@ -219,7 +237,10 @@ export default function TreinoPalavras() {
                 {t("word_bank_instruction")}
             </p>
 
-            <div className="rounded-xl p-5 mb-6" style={{ background: "linear-gradient(135deg, #233245, #0d1425)" }}>
+            <div
+                className={`rounded-xl p-5 mb-6 transition-all duration-150 ${pulso ? "ring-2 ring-[#4cb8c4] scale-[1.02]" : ""}`}
+                style={{ background: "linear-gradient(135deg, #233245, #0d1425)" }}
+            >
                 <p className="text-white text-lg text-center">
                     {frases[index]?.texto_nativo}
                 </p>

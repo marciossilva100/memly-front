@@ -36,6 +36,13 @@ export default function TreinoPalavras() {
     // indiceOriginal da última palavra clicada errada - só pro flash visual
     // momentâneo, volta pra null sozinho.
     const [erroId, setErroId] = useState(null);
+    // indiceOriginal da palavra que acabou de ser clicada CERTA - flash
+    // verde momentâneo (mesma ideia do erro, cor inversa) confirmando
+    // visualmente qual palavra foi validada antes dela sumir do banco e
+    // subir pra área de resposta - sem isso a palavra certa desaparecia na
+    // hora, sem nenhuma confirmação visual de que o clique foi "naquela"
+    // palavra específica.
+    const [acertoId, setAcertoId] = useState(null);
 
     useEffect(() => () => pararAudio(), []);
 
@@ -68,6 +75,7 @@ export default function TreinoPalavras() {
     useEffect(() => {
         setProximoEsperado(0);
         setErroId(null);
+        setAcertoId(null);
     }, [index]);
 
     const tokens = useMemo(() => {
@@ -121,7 +129,7 @@ export default function TreinoPalavras() {
     }, [tokens.length, index, frases.length, id, navigate]);
 
     function handleClickPalavra(par) {
-        if (erroId !== null) return;
+        if (erroId !== null || acertoId !== null) return;
 
         // lado="treinoPalavra": nunca gasta nem bloqueia a cota de voz
         // natural, em qualquer plano com acesso a ela (ver audioPlayer.js +
@@ -131,7 +139,16 @@ export default function TreinoPalavras() {
         playAudio(normalizarPalavraParaAudio(par.texto), user, false, null, false, false, null, "treinoPalavra");
 
         if (par.indiceOriginal === proximoEsperado) {
-            setProximoEsperado(prev => prev + 1);
+            // Segura a palavra no banco mais um instante, com o flash
+            // verde, antes de mover pra área de resposta - avançar na hora
+            // (sem esse atraso) fazia a palavra sumir no mesmo frame do
+            // clique, sem nenhuma confirmação visual de qual palavra tinha
+            // sido validada.
+            setAcertoId(par.indiceOriginal);
+            setTimeout(() => {
+                setAcertoId(null);
+                setProximoEsperado(prev => prev + 1);
+            }, 300);
         } else {
             setErroId(par.indiceOriginal);
             setTimeout(() => setErroId(null), 400);
@@ -215,10 +232,12 @@ export default function TreinoPalavras() {
                         key={par.indiceOriginal}
                         type="button"
                         onClick={() => handleClickPalavra(par)}
-                        className={`px-3 py-1.5 rounded-full border text-sm transition-colors ${
-                            erroId === par.indiceOriginal
-                                ? "bg-[#861616] border-[#861616] text-white"
-                                : "bg-gray-800/50 border-gray-700 text-gray-300 hover:bg-gray-700/60"
+                        className={`px-3 py-1.5 rounded-full border text-sm transition-all ${
+                            acertoId === par.indiceOriginal
+                                ? "bg-[#469118] border-[#469118] text-white scale-110"
+                                : erroId === par.indiceOriginal
+                                    ? "bg-[#861616] border-[#861616] text-white"
+                                    : "bg-gray-800/50 border-gray-700 text-gray-300 hover:bg-gray-700/60"
                         }`}
                     >
                         {par.texto}

@@ -266,7 +266,10 @@ export default function TreinoPalavras() {
                     <button
                         key={i}
                         type="button"
-                        onClick={() => playAudio(normalizarPalavraParaAudio(palavra), user, false, null, false, false, null, "treinoPalavra")}
+                        onClick={() => {
+                            destacarPalavraNativa(i);
+                            playAudio(normalizarPalavraParaAudio(palavra), user, false, null, false, false, null, "treinoPalavra");
+                        }}
                         className="px-3 py-1.5 rounded-full bg-[#4cb8c4]/20 border border-[#4cb8c4]/50 text-[#8fdce6] text-sm hover:bg-[#4cb8c4]/30 transition-colors"
                     >
                         {palavra}

@@ -46,19 +46,21 @@ export default function TreinoPalavras() {
     // hora, sem nenhuma confirmação visual de que o clique foi "naquela"
     // palavra específica.
     const [acertoId, setAcertoId] = useState(null);
-    // Índice (na frase NATIVA, não na banco) da palavra a destacar a cada
-    // clique - não existe mapeamento palavra-por-palavra de verdade entre
-    // os dois idiomas (ordem/quantidade de palavras diferem), então usa a
-    // mesma posição (indiceOriginal) da palavra clicada no banco. Pedido
-    // explícito do usuário: destacar a PALAVRA em si na frase de cima, não
-    // a caixa inteira.
-    const [palavraNativaDestacada, setPalavraNativaDestacada] = useState(null);
+    // Pulso visual na carta da frase nativa a CADA clique (certo ou
+    // errado). Destacar a PALAVRA correspondente por posição foi tentado e
+    // revertido - quebra sempre que a quantidade de palavras difere entre
+    // os dois idiomas (ex: "por favor" em português, 2 palavras, vira UMA
+    // palavra só em polonês, "proszę" - destacar só "por" por estarem na
+    // mesma posição é literalmente errado). Sem dado real de alinhamento
+    // palavra-por-palavra entre os idiomas, destacar a carta inteira é a
+    // única opção que nunca aponta pra palavra errada.
+    const [pulso, setPulso] = useState(false);
     const destaqueTimeoutRef = useRef(null);
 
-    function destacarPalavraNativa(indice) {
-        setPalavraNativaDestacada(indice);
+    function dispararPulso() {
+        setPulso(true);
         if (destaqueTimeoutRef.current) clearTimeout(destaqueTimeoutRef.current);
-        destaqueTimeoutRef.current = setTimeout(() => setPalavraNativaDestacada(null), 350);
+        destaqueTimeoutRef.current = setTimeout(() => setPulso(false), 220);
     }
 
     useEffect(() => () => pararAudio(), []);
@@ -93,17 +95,12 @@ export default function TreinoPalavras() {
         setProximoEsperado(0);
         setErroId(null);
         setAcertoId(null);
-        setPalavraNativaDestacada(null);
+        setPulso(false);
         if (destaqueTimeoutRef.current) clearTimeout(destaqueTimeoutRef.current);
     }, [index]);
 
     const tokens = useMemo(() => {
         const texto = frases[index]?.texto_traduzido || "";
-        return texto.split(/\s+/).filter(Boolean);
-    }, [index, frases]);
-
-    const tokensNativo = useMemo(() => {
-        const texto = frases[index]?.texto_nativo || "";
         return texto.split(/\s+/).filter(Boolean);
     }, [index, frases]);
 
@@ -155,7 +152,7 @@ export default function TreinoPalavras() {
     function handleClickPalavra(par) {
         if (erroId !== null || acertoId !== null) return;
 
-        destacarPalavraNativa(par.indiceOriginal);
+        dispararPulso();
 
         // forcarVozPadrao=true: testado direto na API - a voz natural
         // (OpenAI tts-1-hd) às vezes erra feio uma palavra ISOLADA e curta
@@ -246,21 +243,11 @@ export default function TreinoPalavras() {
             </p>
 
             <div
-                className="rounded-xl p-5 mb-6"
+                className={`rounded-xl p-5 mb-6 transition-all duration-150 ${pulso ? "ring-2 ring-[#4cb8c4] scale-[1.02]" : ""}`}
                 style={{ background: "linear-gradient(135deg, #233245, #0d1425)" }}
             >
                 <p className="text-white text-lg text-center">
-                    {tokensNativo.map((palavra, i) => (
-                        <span
-                            key={i}
-                            className={`transition-colors duration-150 rounded px-0.5 ${
-                                palavraNativaDestacada === i ? "bg-[#4cb8c4]/40 text-[#8fdce6]" : ""
-                            }`}
-                        >
-                            {palavra}
-                            {i < tokensNativo.length - 1 ? " " : ""}
-                        </span>
-                    ))}
+                    {frases[index]?.texto_nativo}
                 </p>
             </div>
 
@@ -270,7 +257,7 @@ export default function TreinoPalavras() {
                         key={i}
                         type="button"
                         onClick={() => {
-                            destacarPalavraNativa(i);
+                            dispararPulso();
                             playAudio(normalizarPalavraParaAudio(palavra), user, false, null, true, false, null, "treinoPalavra");
                         }}
                         className="px-3 py-1.5 rounded-full bg-[#4cb8c4]/20 border border-[#4cb8c4]/50 text-[#8fdce6] text-sm hover:bg-[#4cb8c4]/30 transition-colors"

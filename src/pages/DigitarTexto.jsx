@@ -3,9 +3,10 @@ import { useState, useEffect, useMemo, useRef } from "react";
 import { makePerfectDiff } from "../utils/makePerfectDiff";
 import { playAudio, pararAudio, preloadAudio } from "../utils/audioPlayer";
 import '../digitartexto.css'
-import { Volume, Play, Check, RefreshCw, Loader2, Lightbulb } from "lucide-react";
+import { Volume, Play, Check, RefreshCw, Loader2, Lightbulb, Gauge } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useTranslation } from "react-i18next";
+import ModalVelocidadeTreino from "../components/ModalVelocidadeTreino";
 import imgChapeuFormatura from "../assets/img/chapeu_formatura.png"
 
 
@@ -48,6 +49,7 @@ export default function DigitarTexto() {
     // (frente/verso errado/verso certo são mutuamente exclusivos), então um
     // único estado serve pros três.
     const [buscandoAudio, setBuscandoAudio] = useState(false)
+    const [velocidadeModalAberto, setVelocidadeModalAberto] = useState(false);
     const { user, setUser } = useAuth();
     const flipTimeoutRef = useRef(null);
 
@@ -566,7 +568,17 @@ export default function DigitarTexto() {
                         <i className="bi bi-arrow-left text-2xl"></i>
                     </div>
 
+                    <button
+                        type="button"
+                        onClick={() => setVelocidadeModalAberto(true)}
+                        className="absolute right-0 top-0 text-white"
+                    >
+                        <Gauge className="w-5 h-5" />
+                    </button>
+
                 </div>
+
+                <ModalVelocidadeTreino aberto={velocidadeModalAberto} aoFechar={() => setVelocidadeModalAberto(false)} />
 
                 <div className="top-0 left-0 w-full h-2 bg-slate-200 overflow-hidden mb-4">
 

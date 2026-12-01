@@ -3,6 +3,8 @@ import { useState, useEffect, useMemo } from "react";
 import { playAudio, pararAudio } from "../utils/audioPlayer";
 import { useAuth } from "../context/AuthContext";
 import { useTranslation } from "react-i18next";
+import { Gauge } from "lucide-react";
+import ModalVelocidadeTreino from "../components/ModalVelocidadeTreino";
 import imgChapeuFormatura from "../assets/img/chapeu_formatura.png"
 
 // Tira pontuação só das BORDAS de cada palavra (preserva hífen/apóstrofo
@@ -26,6 +28,7 @@ export default function TreinoPalavras() {
     const [frases, setFrases] = useState([]);
     const [index, setIndex] = useState(0);
     const [loading, setLoading] = useState(true);
+    const [velocidadeModalAberto, setVelocidadeModalAberto] = useState(false);
 
     // Quantas palavras, na ordem certa, já foram capturadas pra essa frase -
     // como a mecânica é estritamente sequencial (só avança clicando a
@@ -194,7 +197,16 @@ export default function TreinoPalavras() {
                 <div className="cursor-pointer" onClick={() => navigate(-1)}>
                     <i className="bi bi-arrow-left text-2xl"></i>
                 </div>
+                <button
+                    type="button"
+                    onClick={() => setVelocidadeModalAberto(true)}
+                    className="absolute right-0 top-0 text-white"
+                >
+                    <Gauge className="w-5 h-5" />
+                </button>
             </div>
+
+            <ModalVelocidadeTreino aberto={velocidadeModalAberto} aoFechar={() => setVelocidadeModalAberto(false)} />
 
             <div className="top-0 left-0 w-full h-2 bg-slate-200 overflow-hidden mb-6">
                 <div

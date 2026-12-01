@@ -1,7 +1,7 @@
 import { useParams, useNavigate,useLocation } from "react-router-dom";
 import { useState, useEffect, useRef } from "react";
 import { playAudio, preloadAudio, pararAudio } from "../utils/audioPlayer";
-import { Volume, RefreshCw, Loader2 } from "lucide-react";
+import { Volume, RefreshCw, Loader2, Gauge } from "lucide-react";
 import { fetchComTimeout } from "../utils/fetchComTimeout";
 import { carregarFrasesIaVistas, salvarFrasesIaVistas } from "../utils/frasesIaVistas";
 
@@ -10,6 +10,7 @@ import { useAuth } from "../context/AuthContext";
 import { useTranslation } from "react-i18next";
 import imgChapeuFormatura from "../assets/img/chapeu_formatura.png"
 import FlipTimeHintBalloon from "../components/FlipTimeHintBalloon";
+import ModalVelocidadeTreino from "../components/ModalVelocidadeTreino";
 
 export default function Flashcards() {
   const { t } = useTranslation();
@@ -17,6 +18,7 @@ export default function Flashcards() {
   const { id, mode } = useParams();
   const navigate = useNavigate();
 
+  const [velocidadeModalAberto, setVelocidadeModalAberto] = useState(false);
   const [frases, setFrases] = useState([]);
   const [index, setIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
@@ -584,7 +586,17 @@ export default function Flashcards() {
             {t("translate_the_text")}
           </h1>
 
+          <button
+            type="button"
+            onClick={() => setVelocidadeModalAberto(true)}
+            className="absolute right-0 top-0 text-white"
+          >
+            <Gauge className="w-5 h-5" />
+          </button>
+
         </div>
+
+        <ModalVelocidadeTreino aberto={velocidadeModalAberto} aoFechar={() => setVelocidadeModalAberto(false)} />
 
         <div className="top-0 left-0 w-full h-2 bg-slate-200 overflow-hidden">
 

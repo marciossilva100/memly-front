@@ -46,19 +46,19 @@ export default function TreinoPalavras() {
     // hora, sem nenhuma confirmação visual de que o clique foi "naquela"
     // palavra específica.
     const [acertoId, setAcertoId] = useState(null);
-    // Pulso visual na carta da frase nativa a CADA clique (certo ou
-    // errado) - não existe mapeamento palavra-por-palavra entre o idioma
-    // nativo e o aprendido (ordem e até quantidade de palavras diferem
-    // entre os dois), então não dá pra destacar "a palavra certa" ali.
-    // Decisão explícita do usuário: a carta inteira pisca, só confirmando
-    // que o clique "ecoou" naquela frase.
-    const [pulso, setPulso] = useState(false);
-    const pulsoTimeoutRef = useRef(null);
+    // Índice (na frase NATIVA, não na banco) da palavra a destacar a cada
+    // clique - não existe mapeamento palavra-por-palavra de verdade entre
+    // os dois idiomas (ordem/quantidade de palavras diferem), então usa a
+    // mesma posição (indiceOriginal) da palavra clicada no banco. Pedido
+    // explícito do usuário: destacar a PALAVRA em si na frase de cima, não
+    // a caixa inteira.
+    const [palavraNativaDestacada, setPalavraNativaDestacada] = useState(null);
+    const destaqueTimeoutRef = useRef(null);
 
-    function dispararPulso() {
-        setPulso(true);
-        if (pulsoTimeoutRef.current) clearTimeout(pulsoTimeoutRef.current);
-        pulsoTimeoutRef.current = setTimeout(() => setPulso(false), 220);
+    function destacarPalavraNativa(indice) {
+        setPalavraNativaDestacada(indice);
+        if (destaqueTimeoutRef.current) clearTimeout(destaqueTimeoutRef.current);
+        destaqueTimeoutRef.current = setTimeout(() => setPalavraNativaDestacada(null), 350);
     }
 
     useEffect(() => () => pararAudio(), []);
@@ -93,12 +93,17 @@ export default function TreinoPalavras() {
         setProximoEsperado(0);
         setErroId(null);
         setAcertoId(null);
-        setPulso(false);
-        if (pulsoTimeoutRef.current) clearTimeout(pulsoTimeoutRef.current);
+        setPalavraNativaDestacada(null);
+        if (destaqueTimeoutRef.current) clearTimeout(destaqueTimeoutRef.current);
     }, [index]);
 
     const tokens = useMemo(() => {
         const texto = frases[index]?.texto_traduzido || "";
+        return texto.split(/\s+/).filter(Boolean);
+    }, [index, frases]);
+
+    const tokensNativo = useMemo(() => {
+        const texto = frases[index]?.texto_nativo || "";
         return texto.split(/\s+/).filter(Boolean);
     }, [index, frases]);
 
@@ -150,7 +155,7 @@ export default function TreinoPalavras() {
     function handleClickPalavra(par) {
         if (erroId !== null || acertoId !== null) return;
 
-        dispararPulso();
+        destacarPalavraNativa(par.indiceOriginal);
 
         // lado="treinoPalavra": nunca gasta nem bloqueia a cota de voz
         // natural, em qualquer plano com acesso a ela (ver audioPlayer.js +
@@ -238,11 +243,21 @@ export default function TreinoPalavras() {
             </p>
 
             <div
-                className={`rounded-xl p-5 mb-6 transition-all duration-150 ${pulso ? "ring-2 ring-[#4cb8c4] scale-[1.02]" : ""}`}
+                className="rounded-xl p-5 mb-6"
                 style={{ background: "linear-gradient(135deg, #233245, #0d1425)" }}
             >
                 <p className="text-white text-lg text-center">
-                    {frases[index]?.texto_nativo}
+                    {tokensNativo.map((palavra, i) => (
+                        <span
+                            key={i}
+                            className={`transition-colors duration-150 rounded px-0.5 ${
+                                palavraNativaDestacada === i ? "bg-[#4cb8c4]/40 text-[#8fdce6]" : ""
+                            }`}
+                        >
+                            {palavra}
+                            {i < tokensNativo.length - 1 ? " " : ""}
+                        </span>
+                    ))}
                 </p>
             </div>
 

@@ -36,10 +36,6 @@ export default function TreinoPalavras() {
     // indiceOriginal da última palavra clicada errada - só pro flash visual
     // momentâneo, volta pra null sozinho.
     const [erroId, setErroId] = useState(null);
-    // true durante a pausa + áudio de confirmação da frase completa - trava
-    // novos cliques pra não começar a próxima frase com cliques "vazando" da
-    // frase anterior.
-    const [confirmando, setConfirmando] = useState(false);
 
     useEffect(() => () => pararAudio(), []);
 
@@ -72,7 +68,6 @@ export default function TreinoPalavras() {
     useEffect(() => {
         setProximoEsperado(0);
         setErroId(null);
-        setConfirmando(false);
     }, [index]);
 
     const tokens = useMemo(() => {
@@ -109,10 +104,12 @@ export default function TreinoPalavras() {
 
     const bancoRestante = bancoPalavras.filter(p => p.indiceOriginal >= proximoEsperado);
     const palavrasRespondidas = tokens.slice(0, proximoEsperado);
+    const fraseCompleta = tokens.length > 0 && proximoEsperado === tokens.length;
 
     // Frase sem palavra alguma (texto_traduzido vazio/só espaços, dado
-    // ruim) - sem clique possível, nunca avançaria sozinha. Pula direto pra
-    // próxima (ou termina o fluxo, se for a última).
+    // ruim) - sem clique possível pra decidir nada, nunca avançaria sozinha.
+    // Esse caso continua pulando automático (nada pro usuário decidir aqui,
+    // diferente da conclusão normal abaixo, que agora é sempre manual).
     useEffect(() => {
         if (!frases.length || tokens.length > 0) return;
 
@@ -123,35 +120,8 @@ export default function TreinoPalavras() {
         }
     }, [tokens.length, index, frases.length, id, navigate]);
 
-    // Frase completa (todas as palavras capturadas na ordem certa) - pausa
-    // breve, toca a frase inteira como confirmação (cota NORMAL aqui, sem
-    // isenção - só 1x por frase, mesmo custo de "ouvir frase" em qualquer
-    // outra tela) e avança.
-    useEffect(() => {
-        if (!frases.length || proximoEsperado === 0 || proximoEsperado !== tokens.length) return;
-
-        let cancelado = false;
-        setConfirmando(true);
-
-        (async () => {
-            await new Promise(r => setTimeout(r, 450));
-            if (cancelado) return;
-
-            await playAudio(frases[index].texto_traduzido, user, false, null, false, false, null, "verso");
-            if (cancelado) return;
-
-            if (index === frases.length - 1) {
-                navigate(`/digitartexto/${id}/learn`);
-            } else {
-                setIndex(prev => prev + 1);
-            }
-        })();
-
-        return () => { cancelado = true; };
-    }, [proximoEsperado, tokens.length, frases.length, index, id, navigate, user]);
-
     function handleClickPalavra(par) {
-        if (confirmando || erroId !== null) return;
+        if (erroId !== null) return;
 
         // lado="treinoPalavra": nunca gasta nem bloqueia a cota de voz
         // natural, em qualquer plano com acesso a ela (ver audioPlayer.js +
@@ -165,6 +135,19 @@ export default function TreinoPalavras() {
         } else {
             setErroId(par.indiceOriginal);
             setTimeout(() => setErroId(null), 400);
+        }
+    }
+
+    // Avanço SEMPRE manual (botão "Próximo") - antes avançava sozinho
+    // depois de tocar a frase completa automaticamente, mas isso cortava o
+    // áudio da ÚLTIMA palavra clicada (a troca de faixa cancelava a
+    // reprodução em andamento) e tirava do usuário a decisão de quando sair
+    // da tela. Sem reprodução automática de frase completa aqui.
+    function handleProximo() {
+        if (index === frases.length - 1) {
+            navigate(`/digitartexto/${id}/learn`);
+        } else {
+            setIndex(prev => prev + 1);
         }
     }
 
@@ -188,7 +171,7 @@ export default function TreinoPalavras() {
     const progressBarVisible = frases.length ? (index / frases.length) * 100 : 0;
 
     return (
-        <div className="min-h-screen flex flex-col from-gray-900 to-gray-800 bg-gradient-to-br px-6 pb-8 pt-3">
+        <div className="relative min-h-screen flex flex-col from-gray-900 to-gray-800 bg-gradient-to-br px-6 pb-24 pt-3">
 
             <div className="relative text-left mb-4 text-white">
                 <div className="cursor-pointer" onClick={() => navigate(-1)}>
@@ -213,7 +196,7 @@ export default function TreinoPalavras() {
                 </p>
             </div>
 
-            <div className={`flex flex-wrap justify-center gap-1.5 min-h-[2.5rem] mb-6 transition-opacity ${confirmando ? "pointer-events-none opacity-60" : ""}`}>
+            <div className="flex flex-wrap justify-center gap-1.5 min-h-[2.5rem] mb-6">
                 {palavrasRespondidas.map((palavra, i) => (
                     <button
                         key={i}
@@ -226,7 +209,7 @@ export default function TreinoPalavras() {
                 ))}
             </div>
 
-            <div className={`flex flex-wrap justify-center gap-1.5 transition-opacity ${confirmando ? "pointer-events-none opacity-60" : ""}`}>
+            <div className="flex flex-wrap justify-center gap-1.5">
                 {bancoRestante.map((par) => (
                     <button
                         key={par.indiceOriginal}
@@ -242,6 +225,18 @@ export default function TreinoPalavras() {
                     </button>
                 ))}
             </div>
+
+            {fraseCompleta && (
+                <div className="absolute bottom-6 left-6 right-6">
+                    <button
+                        type="button"
+                        onClick={handleProximo}
+                        className="w-full px-6 py-3 rounded-full bg-[#4cb8c4] hover:bg-[#3da5b0] text-white font-medium text-[16px] transition-colors"
+                    >
+                        {t("next")}
+                    </button>
+                </div>
+            )}
 
         </div>
     );

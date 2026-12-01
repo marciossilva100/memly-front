@@ -285,7 +285,14 @@ export default function ModalPhrase({ openPhrase, setOpenPhrase, category, listP
                                     ) : (
                                         <PlayCircle className="text-[#4cb8c4] cursor-pointer" onClick={() => {
                                             setBuscandoAudio(true);
-                                            playAudio(translatedPhrase, user, false, null, false, false, () => setBuscandoAudio(false), "verso")
+                                            // forcarVozPadrao=true: a voz natural (OpenAI) é instável
+                                            // pra textos curtos e isolados sem contexto de frase - essa
+                                            // prévia é tipicamente só isso (frase ainda não salva,
+                                            // nunca ouvida antes), testado direto na API transcrevendo
+                                            // o áudio de volta (casos reais pronunciaram uma palavra/
+                                            // frase completamente diferente da pedida). Voz padrão
+                                            // (Google) é mais confiável nesse caso específico.
+                                            playAudio(translatedPhrase, user, false, null, true, false, () => setBuscandoAudio(false), "verso")
                                                 .finally(() => setBuscandoAudio(false));
                                         }} />
                                     )

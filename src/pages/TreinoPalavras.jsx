@@ -213,14 +213,16 @@ export default function TreinoPalavras() {
                 </p>
             </div>
 
-            <div className="flex flex-wrap justify-center gap-1.5 min-h-[2.5rem] mb-6">
+            <div className={`flex flex-wrap justify-center gap-1.5 min-h-[2.5rem] mb-6 transition-opacity ${confirmando ? "pointer-events-none opacity-60" : ""}`}>
                 {palavrasRespondidas.map((palavra, i) => (
-                    <span
+                    <button
                         key={i}
-                        className="px-3 py-1.5 rounded-full bg-[#4cb8c4]/20 border border-[#4cb8c4]/50 text-[#8fdce6] text-sm"
+                        type="button"
+                        onClick={() => playAudio(normalizarPalavraParaAudio(palavra), user, false, null, false, false, null, "treinoPalavra")}
+                        className="px-3 py-1.5 rounded-full bg-[#4cb8c4]/20 border border-[#4cb8c4]/50 text-[#8fdce6] text-sm hover:bg-[#4cb8c4]/30 transition-colors"
                     >
                         {palavra}
-                    </span>
+                    </button>
                 ))}
             </div>
 

@@ -2,6 +2,53 @@ import { dispatchPremiumLimitHit } from "../hooks/usePremiumLimitListener";
 import { dispatchPrimeiroAudio } from "../hooks/useAudioSpeedHintListener";
 import { fetchComTimeout } from "./fetchComTimeout";
 
+// =========================
+// 📐 REGRA DE NEGÓCIO: confiabilidade da voz natural em texto CURTO/ISOLADO
+// =========================
+// Contexto: a voz natural (OpenAI tts-1-hd) às vezes pronuncia uma palavra
+// ou frase curta ISOLADA (sem o resto de uma frase maior ao redor pra dar
+// contexto) de forma completamente errada - não é só sotaque/entonação
+// estranha, é literalmente outra palavra/frase, sem relação com o texto
+// pedido. Confirmado testando direto na API: gerando a MESMA palavra com
+// várias vozes da OpenAI e transcrevendo cada áudio de volta com Whisper -
+// em polonês, 3 das 6 vozes erraram feio ("kosztuje" virou frases
+// aleatórias sem nenhuma relação, "Nazywam się" saiu como outra frase); em
+// inglês, as mesmas 3 vozes acertaram 100% das vezes com as mesmas
+// palavras testadas. A causa provável é a menor representação de certos
+// idiomas no treino do modelo - sem contexto de frase pra se guiar, o
+// modelo "erra o alvo" com mais frequência nesses idiomas.
+//
+// Decisão (explícita do usuário, não é uma lista "testada e aprovada" -
+// inglês foi validado direto, espanhol foi incluído por decisão de
+// produto, mesma categoria de idioma grande/bem representado): só nesses
+// dois idiomas a voz natural continua sendo usada pra texto curto/
+// isolado; fora deles, cai na voz padrão (Google), que foi 100% confiável
+// nos mesmos testes - prioriza correção de pronúncia sobre naturalidade
+// nesse caso específico.
+//
+// Onde essa regra VALE hoje (texto curto/isolado, decidido por tela):
+// - TreinoPalavras.jsx - clique numa palavra isolada do banco de palavras.
+// - ModalFrase.jsx - prévia da tradução antes de salvar a frase.
+//
+// Onde essa regra NÃO VALE (fica de fora de propósito): os treinos de IA
+// (Frase do Dia/Perguntas/Tradução Reversa, lado="vozNaturalIa"/
+// "vozNaturalIaFraseDoDia") continuam com voz natural pra QUALQUER
+// idioma, decisão explícita do usuário - lá o texto é sempre gerado
+// dentro de uma frase/pergunta completa (nunca uma palavra avulsa), então
+// o risco de mispronúncia isolada não se aplica da mesma forma, e manter
+// a voz natural ali é mais importante que nesses dois casos pontuais.
+// Também não vale pro resto dos treinos "normais" de frase completa
+// (Flashcards/DigitarTexto/Emparelhar/Frases etc.) - são conteúdo com
+// várias palavras, risco bem menor, e mudar isso lá entraria em conflito
+// com o que FAQ/modal premium/termos já prometem sobre voz natural
+// (decisão explícita do usuário: não mexer nisso sem atualizar esses
+// textos também).
+export const IDIOMAS_VOZ_NATURAL_CONFIAVEL_TEXTO_ISOLADO = ["en", "es"];
+
+export function vozNaturalConfiavelParaTextoIsolado(user) {
+    return IDIOMAS_VOZ_NATURAL_CONFIAVEL_TEXTO_ISOLADO.includes(user?.learning_language);
+}
+
 let currentAudio = null;
 let currentToken = 0;
 

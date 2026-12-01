@@ -4,7 +4,7 @@ import { translateText } from "../services/translateText"
 import { useAuth } from "../context/AuthContext";
 import { dispatchPremiumLimitHit } from "../hooks/usePremiumLimitListener";
 import { Play, PlayCircle, PlaySquare, Repeat, Check, Crown, Bot, Loader2 } from "lucide-react";
-import { playAudio } from "../utils/audioPlayer";
+import { playAudio, vozNaturalConfiavelParaTextoIsolado } from "../utils/audioPlayer";
 import { containsProfanity } from "../utils/contentFilter";
 import { useTranslation } from "react-i18next";
 
@@ -285,14 +285,7 @@ export default function ModalPhrase({ openPhrase, setOpenPhrase, category, listP
                                     ) : (
                                         <PlayCircle className="text-[#4cb8c4] cursor-pointer" onClick={() => {
                                             setBuscandoAudio(true);
-                                            // forcarVozPadrao=true: a voz natural (OpenAI) é instável
-                                            // pra textos curtos e isolados sem contexto de frase - essa
-                                            // prévia é tipicamente só isso (frase ainda não salva,
-                                            // nunca ouvida antes), testado direto na API transcrevendo
-                                            // o áudio de volta (casos reais pronunciaram uma palavra/
-                                            // frase completamente diferente da pedida). Voz padrão
-                                            // (Google) é mais confiável nesse caso específico.
-                                            playAudio(translatedPhrase, user, false, null, true, false, () => setBuscandoAudio(false), "verso")
+                                            playAudio(translatedPhrase, user, false, null, !vozNaturalConfiavelParaTextoIsolado(user), false, () => setBuscandoAudio(false), "verso")
                                                 .finally(() => setBuscandoAudio(false));
                                         }} />
                                     )

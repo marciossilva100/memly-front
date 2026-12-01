@@ -1,6 +1,6 @@
 import { useParams, useNavigate } from "react-router-dom";
 import { useState, useEffect, useMemo, useRef } from "react";
-import { playAudio, pararAudio } from "../utils/audioPlayer";
+import { playAudio, pararAudio, vozNaturalConfiavelParaTextoIsolado } from "../utils/audioPlayer";
 import { useAuth } from "../context/AuthContext";
 import { useTranslation } from "react-i18next";
 import { Gauge } from "lucide-react";
@@ -162,7 +162,7 @@ export default function TreinoPalavras() {
         // várias vozes). A voz padrão (Google) é mais confiável nesse caso
         // específico de palavra avulsa - prioriza correção de pronúncia
         // sobre naturalidade aqui.
-        playAudio(normalizarPalavraParaAudio(par.texto), user, false, null, true, false, null, "treinoPalavra");
+        playAudio(normalizarPalavraParaAudio(par.texto), user, false, null, !vozNaturalConfiavelParaTextoIsolado(user), false, null, "treinoPalavra");
 
         if (par.indiceOriginal === proximoEsperado) {
             // Segura a palavra no banco mais um instante, com o flash
@@ -258,7 +258,7 @@ export default function TreinoPalavras() {
                         type="button"
                         onClick={() => {
                             dispararPulso();
-                            playAudio(normalizarPalavraParaAudio(palavra), user, false, null, true, false, null, "treinoPalavra");
+                            playAudio(normalizarPalavraParaAudio(palavra), user, false, null, !vozNaturalConfiavelParaTextoIsolado(user), false, null, "treinoPalavra");
                         }}
                         className="px-3 py-1.5 rounded-full bg-[#4cb8c4]/20 border border-[#4cb8c4]/50 text-[#8fdce6] text-sm hover:bg-[#4cb8c4]/30 transition-colors"
                     >

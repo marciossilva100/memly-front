@@ -344,6 +344,7 @@
   "search_music_prompt": "¡Busca canciones en YouTube!",
   "captions_tip": "💡 Consejo: Para tener acceso a los subtítulos, busca canciones oficiales que tengan la opción de subtítulos/CC activada en YouTube",
   "training_finished": "🎉 Entrenamiento finalizado",
+  "word_bank_instruction": "Toca las palabras en el orden correcto para formar la frase. Toca una palabra para escuchar su pronunciación.",
   "what_do_you_want_to_say": "¿Qué quieres decir en inglés?",
   "type_how_you_would_say": "Escribe cómo dirías esta frase.",
   "you_typed": "Escribiste:",

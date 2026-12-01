@@ -345,6 +345,7 @@
   "search_music_prompt": "Search for songs on YouTube!",
   "captions_tip": "💡 Tip: To have access to captions, search for official songs that have captions/CC enabled on YouTube",
   "training_finished": "🎉 Training finished",
+  "word_bank_instruction": "Tap the words in the right order to build the sentence. Tap a word to hear its pronunciation.",
   "what_do_you_want_to_say": "What do you want to say in English?",
   "type_how_you_would_say": "Type how you would say this phrase.",
   "you_typed": "You typed:",

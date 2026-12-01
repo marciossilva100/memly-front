@@ -36,6 +36,7 @@ import HistoricoTraducaoReversa from './pages/HistoricoTraducaoReversa'
 import HistoricoFraseDoDia from './pages/HistoricoFraseDoDia'
 import HistoricoAcessos from './pages/HistoricoAcessos'
 import DigitarTexto from './pages/DigitarTexto'
+import TreinoPalavras from './pages/TreinoPalavras'
 import LeituraDigital from './pages/LeituraDigital'
 import BookDetails from "./pages/BookDetails";
 import VerificarEmail from './pages/VerificarEmail'
@@ -441,6 +442,15 @@ function Layout({ titulo, setTitulo }) {
           element={
             <PrivateRoute>
               <DigitarTexto />
+            </PrivateRoute>
+          }
+        />
+
+        <Route
+          path="/treinopalavras/:id/:mode"
+          element={
+            <PrivateRoute>
+              <TreinoPalavras />
             </PrivateRoute>
           }
         />

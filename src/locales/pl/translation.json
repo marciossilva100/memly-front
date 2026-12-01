@@ -343,6 +343,7 @@
   "search_music_prompt": "Wyszukaj muzykę na YouTube!",
   "captions_tip": "💡 Wskazówka: Aby mieć dostęp do napisów, szukaj oficjalnych utworów z włączoną opcją napisów/CC na YouTube",
   "training_finished": "🎉 Trening zakończony",
+  "word_bank_instruction": "Dotknij słów w odpowiedniej kolejności, aby ułożyć zdanie. Dotknij słowa, aby usłyszeć jego wymowę.",
   "what_do_you_want_to_say": "Co chcesz powiedzieć po angielsku?",
   "type_how_you_would_say": "Wpisz, jak powiedziałbyś to zdanie.",
   "you_typed": "Wpisałeś:",

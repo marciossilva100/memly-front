@@ -277,7 +277,7 @@ export default function ModalTreino({
       descricao: t("learn_training_desc"),
       contagem: countPhrases.learn,
       disabled: countPhrases.learn < 1,
-      onClick: () => go(`/digitartexto/${categoriaIdsStr}/learn`, countPhrases.learn),
+      onClick: () => go(`/treinopalavras/${categoriaIdsStr}/learn`, countPhrases.learn),
     },
     {
       icon: repetirDesabilitado && waiting ? Clock : Repeat,

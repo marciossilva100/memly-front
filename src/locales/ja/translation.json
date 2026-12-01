@@ -343,6 +343,7 @@
   "search_music_prompt": "YouTubeで曲を検索してみましょう！",
   "captions_tip": "💡 ヒント：字幕を利用するには、YouTubeで字幕/CCが有効になっている公式の楽曲を検索してください",
   "training_finished": "🎉 トレーニング終了",
+  "word_bank_instruction": "正しい順番で単語をタップして文を作りましょう。単語をタップすると発音が聞けます。",
   "what_do_you_want_to_say": "英語で何と言いたいですか？",
   "type_how_you_would_say": "このフレーズをどう言うか入力してください。",
   "you_typed": "入力内容：",

@@ -48,6 +48,10 @@ const CHAVE_VELOCIDADE_LADO = {
     // frente/verso - lá é sempre voz natural, configuração própria e
     // independente das duas acima (pedido explícito do usuário).
     vozNaturalIa: "zaldemy_velocidade_voz_natural_ia",
+    // Palavra isolada no banco de palavras (TreinoPalavras.jsx) - reaproveita
+    // a MESMA preferência já configurada pro "verso" (mesmo conteúdo, idioma
+    // que o usuário está aprendendo), não é uma configuração nova.
+    treinoPalavra: "zaldemy_velocidade_card_verso",
 };
 
 // Única fonte de verdade pra "qual velocidade tocar esse áudio" - antes essa
@@ -520,7 +524,12 @@ export const playAudio = async (text, user, ia = false, lang = null, forcarVozPa
     // chamada que não faz sentido pra esse conteúdo - ver tts.php.
     const ladoVozNaturalIaPremium = lado === "vozNaturalIa";
     const ladoVozNaturalIaQualquerPlano = lado === "vozNaturalIaFraseDoDia";
-    const semLimiteNatural = ladoVozNaturalIaQualquerPlano || (ladoVozNaturalIaPremium && user?.plano === 1);
+    // Palavra isolada no banco de palavras (TreinoPalavras.jsx) - nunca
+    // gasta/bloqueia cota de voz natural, em QUALQUER plano com acesso a ela
+    // (premium e limitado), decisão explícita do usuário - um clique por
+    // palavra gera muito mais chamadas do que tocar a frase inteira.
+    const ladoTreinoPalavra = lado === "treinoPalavra";
+    const semLimiteNatural = ladoVozNaturalIaQualquerPlano || ladoTreinoPalavra || (ladoVozNaturalIaPremium && user?.plano === 1);
 
     try {
     if (!forcarVozPadrao && (semLimiteNatural || (!cotaNaturalEsgotada(user) && !limiteReproducoesLimitadoAtingido(user))) && (user.plano === 1 || user.plano === 3)) {
@@ -544,7 +553,7 @@ export const playAudio = async (text, user, ia = false, lang = null, forcarVozPa
         const chaveNatural = chaveCacheAudio("natural", voiceLang, text);
         let resultado;
         try {
-            resultado = await obterOuBuscarAudio(chaveNatural, () => gerarAudio(text, false, ladoVozNaturalIaQualquerPlano ? "voz_natural_ia_frase_dia" : (ladoVozNaturalIaPremium ? "voz_natural_ia" : null)));
+            resultado = await obterOuBuscarAudio(chaveNatural, () => gerarAudio(text, false, ladoVozNaturalIaQualquerPlano ? "voz_natural_ia_frase_dia" : (ladoTreinoPalavra ? "treino_palavra" : (ladoVozNaturalIaPremium ? "voz_natural_ia" : null))));
         } catch {
             // Cai pro fallback de voz padrão abaixo em vez de travar em
             // silêncio com uma exceção não capturada.

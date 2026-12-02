@@ -3,7 +3,7 @@ import { useState, useEffect, useMemo } from "react";
 import { playAudio, pararAudio, preloadAudio } from "../utils/audioPlayer";
 import { useAuth } from "../context/AuthContext";
 import { useTranslation } from "react-i18next";
-import { Gauge, Volume, Loader2 } from "lucide-react";
+import { Gauge, Volume, Loader2, RefreshCw } from "lucide-react";
 import ModalVelocidadeTreino from "../components/ModalVelocidadeTreino";
 import imgChapeuFormatura from "../assets/img/chapeu_formatura.png"
 
@@ -49,6 +49,10 @@ export default function TreinoPalavras() {
     // verde momentâneo confirmando visualmente qual palavra foi validada
     // antes dela sumir do banco e subir pra área de resposta.
     const [acertoId, setAcertoId] = useState(null);
+    // Card vira (nativo <-> traduzido) só depois de acertar todas as
+    // palavras - antes disso o card sempre mostra o idioma nativo (contexto
+    // da frase a montar).
+    const [cardVirado, setCardVirado] = useState(false);
 
     useEffect(() => () => pararAudio(), []);
 
@@ -82,6 +86,7 @@ export default function TreinoPalavras() {
         setProximoEsperado(0);
         setErroId(null);
         setAcertoId(null);
+        setCardVirado(false);
     }, [index]);
 
     const tokens = useMemo(() => {
@@ -273,12 +278,20 @@ export default function TreinoPalavras() {
             </p>
 
             <div
-                className="rounded-xl p-5 mb-6"
+                onClick={() => {
+                    if (fraseCompleta) setCardVirado(prev => !prev);
+                }}
+                className={`relative rounded-xl p-5 mb-6 ${fraseCompleta ? "cursor-pointer" : ""}`}
                 style={{ background: "linear-gradient(135deg, #233245, #0d1425)" }}
             >
                 <p className="text-white text-lg text-center">
-                    {frases[index]?.texto_nativo}
+                    {cardVirado ? frases[index]?.texto_traduzido : frases[index]?.texto_nativo}
                 </p>
+                {fraseCompleta && (
+                    <div className="absolute right-0 top-0 mt-3 me-3">
+                        <RefreshCw className="w-4 h-4 text-white/60" />
+                    </div>
+                )}
             </div>
 
             <div className="h-9 flex items-center justify-center mb-6">

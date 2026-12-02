@@ -55,17 +55,17 @@ registerRoute(
         url.pathname.includes("/controller/tts.php") &&
         url.searchParams.get("action") === "stream_audio",
     new CacheFirst({
-        // Nome trocado de novo (era "tts-cache-natural-v3") pelo mesmo
-        // motivo de sempre - troca de modelo de voz natural (gpt-4o-mini-tts
-        // pra tts-1-hd, ver api/OpenAiTts.php: o modelo antigo às vezes
-        // "fugia" do texto no meio do áudio em frases longas/complexas).
-        // Quem já tinha essa frase específica cacheada de ANTES (com a fuga
-        // de texto já "assada" no arquivo) continuaria ouvindo esse mesmo
-        // áudio errado pra sempre - o cache aqui é CacheFirst por até 1 ano,
-        // e a chave é só o texto, sem nenhuma informação de modelo pra
-        // invalidar sozinho. Trocar o nome descarta tudo de uma vez, sem
-        // depender de cada usuário limpar o cache manualmente.
-        cacheName: "tts-cache-natural-v4",
+        // Nome trocado de novo (era "tts-cache-natural-v4") pelo mesmo
+        // motivo de sempre - agora a troca de MOTOR inteiro, não só de
+        // modelo (OpenAI tts-1-hd -> Google Cloud TTS, ver
+        // api/GoogleTts.php). Quem já tinha qualquer frase cacheada de
+        // ANTES (gerada pela OpenAI, incluindo as com heterônimo
+        // pronunciado errado) continuaria ouvindo esse mesmo áudio antigo
+        // pra sempre - o cache aqui é CacheFirst por até 1 ano, e a chave é
+        // só o texto, sem nenhuma informação de motor pra invalidar
+        // sozinho. Trocar o nome descarta tudo de uma vez, sem depender de
+        // cada usuário limpar o cache manualmente.
+        cacheName: "tts-cache-natural-v5",
         plugins: [
             new ExpirationPlugin({ maxEntries: 500, maxAgeSeconds: 60 * 60 * 24 * 365 }),
             new CacheableResponsePlugin({ statuses: [200] }),

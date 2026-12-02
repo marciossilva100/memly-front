@@ -91,15 +91,14 @@ export default function PoliticaPrivacidade() {
                             </p>
                             <ul className="list-disc list-inside mt-1 space-y-1">
                                 <li><strong>Google</strong> (<a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" className="text-[#4cb8c4] underline">política de privacidade</a>),
-                                    para autenticação via login social, tradução automática e a geração da voz
-                                    padrão (não-IA) das frases praticadas;</li>
+                                    para autenticação via login social, tradução automática, a geração da voz
+                                    padrão (não-IA) e da voz natural (premium) das frases praticadas;</li>
                                 <li><strong>OpenAI</strong> (<a href="https://openai.com/privacy" target="_blank" rel="noopener noreferrer" className="text-[#4cb8c4] underline">política de privacidade</a>),
-                                    para gerar a voz natural (premium) das frases, transcrever sua resposta falada
-                                    nos exercícios de IA (Perguntas, Frase do Dia e Tradução Reversa) e gerar
-                                    perguntas, textos, correções, sugestões de tradução, categorias por IA e a frase
-                                    diária automática por categoria (quando ativada) - o
-                                    áudio enviado para transcrição não é retido por nós nem pela OpenAI após o
-                                    processamento;</li>
+                                    para transcrever sua resposta falada nos exercícios de IA (Perguntas, Frase do
+                                    Dia e Tradução Reversa) e gerar perguntas, textos, correções, sugestões de
+                                    tradução, categorias por IA e a frase diária automática por categoria (quando
+                                    ativada) - o áudio enviado para transcrição não é retido por nós nem pela
+                                    OpenAI após o processamento;</li>
                                 <li><strong>Stripe</strong> (<a href="https://stripe.com/privacy" target="_blank" rel="noopener noreferrer" className="text-[#4cb8c4] underline">política de privacidade</a>),
                                     processador de pagamento da assinatura Zaldemy+ no site/PWA - dados de cartão são
                                     tratados diretamente pelo Stripe, o Zaldemy não armazena número de cartão;</li>

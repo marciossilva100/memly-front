@@ -96,9 +96,9 @@ export default function TermosDeUso() {
                             <h2 className="text-lg font-semibold text-white mb-1">7. Serviços de terceiros</h2>
                             <p>
                                 O Zaldemy utiliza serviços de terceiros para funcionar corretamente: Google (login
-                                social, tradução automática, voz padrão e, no app Android, entrega de notificações
-                                push via Firebase Cloud Messaging), OpenAI (voz natural premium, transcrição de áudio
-                                e recursos de IA como perguntas, correções e sugestões dos treinos com IA), Stripe
+                                social, tradução automática, voz padrão, voz natural premium e, no app Android,
+                                entrega de notificações push via Firebase Cloud Messaging), OpenAI (transcrição de
+                                áudio e recursos de IA como perguntas, correções e sugestões dos treinos com IA), Stripe
                                 (processamento de pagamento da assinatura Zaldemy+ no site/PWA), RevenueCat
                                 (processamento da assinatura Zaldemy+ comprada dentro do app Android via Google Play
                                 Billing), Hostinger (envio de e-mails transacionais, como confirmação de cadastro e

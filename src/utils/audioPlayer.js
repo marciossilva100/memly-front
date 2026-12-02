@@ -469,7 +469,7 @@ export function preloadAudio(text, user, lang = null, forcarVozPadrao = false) {
 
     if (!forcarVozPadrao && !cotaNaturalEsgotada(user) && !limiteReproducoesLimitadoAtingido(user) && (user.plano === 1 || user.plano === 3)) {
         const chaveNatural = chaveCacheAudio("natural", voiceLang, text);
-        const promiseNatural = obterOuBuscarAudio(chaveNatural, () => gerarAudio(text, true));
+        const promiseNatural = obterOuBuscarAudio(chaveNatural, () => gerarAudio(text, true, null, voiceLang));
 
         promiseNatural.then((resultado) => {
             if (resultado?.limiteAtingido) {
@@ -589,7 +589,7 @@ export const playAudio = async (text, user, ia = false, lang = null, forcarVozPa
         const chaveNatural = chaveCacheAudio("natural", voiceLang, text);
         let resultado;
         try {
-            resultado = await obterOuBuscarAudio(chaveNatural, () => gerarAudio(text, false, ladoVozNaturalIaQualquerPlano ? "voz_natural_ia_frase_dia" : (ladoTreinoPalavra ? "treino_palavra" : (ladoVozNaturalIaPremium ? "voz_natural_ia" : null))));
+            resultado = await obterOuBuscarAudio(chaveNatural, () => gerarAudio(text, false, ladoVozNaturalIaQualquerPlano ? "voz_natural_ia_frase_dia" : (ladoTreinoPalavra ? "treino_palavra" : (ladoVozNaturalIaPremium ? "voz_natural_ia" : null)), voiceLang));
         } catch {
             // Cai pro fallback de voz padrão abaixo em vez de travar em
             // silêncio com uma exceção não capturada.
@@ -755,7 +755,14 @@ export const playAudio = async (text, user, ia = false, lang = null, forcarVozPa
 // contexto (opcional): identifica um caso que pula o bloqueio de cota do
 // lado do servidor (ver tts.php) - hoje só "voz_natural_ia" (treinos de IA,
 // onde a voz natural é sempre tentada, nunca bloqueada pela cota).
-const gerarAudio = async (texto, isPreload = false, contexto = null) => {
+// idioma: ACHADO durante a migração pra Google Cloud TTS (ver
+// api/GoogleTts.php) - essa chamada nunca mandou idioma nenhum pro backend
+// (sempre caía no "pt" padrão do controller). Inofensivo com a OpenAI (voz
+// igual pra qualquer idioma, só afetava a chave de cache em disco); crítico
+// com o Google (o idioma escolhe o MODELO de voz) - sem isso, toda voz
+// natural do app sairia com voz portuguesa, não importa o que o aluno
+// estivesse aprendendo.
+const gerarAudio = async (texto, isPreload = false, contexto = null, idioma = null) => {
     const API_URL = import.meta.env.VITE_API_URL;
 
     try {
@@ -767,6 +774,7 @@ const gerarAudio = async (texto, isPreload = false, contexto = null) => {
         const url =
             `${API_URL}/controller/tts.php?action=stream_audio` +
             "&texto=" + encodeURIComponent(texto) +
+            (idioma ? "&idioma=" + encodeURIComponent(idioma) : "") +
             (contexto ? "&contexto=" + encodeURIComponent(contexto) : "");
 
         const res = await fetch(url, {

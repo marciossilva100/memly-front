@@ -7,40 +7,20 @@ import { Gauge } from "lucide-react";
 import ModalVelocidadeTreino from "../components/ModalVelocidadeTreino";
 import imgChapeuFormatura from "../assets/img/chapeu_formatura.png"
 
-// Heterônimos do inglês conhecidos (mesma grafia, pronúncia diferente
-// dependendo da função na frase - ex: "live" verbo /lɪv/ "eu moro" x "live"
-// adjetivo /laɪv/ "ao vivo") - isolar a palavra SEM o resto da frase tira
-// exatamente a pista gramatical que o TTS usaria pra escolher a pronúncia
-// certa (reportado: "I live on Rua das Flores" saiu com o "live" de "ao
-// vivo", não o de "moro"). Não tem como resolver de forma genérica (a API
-// de voz não aceita dica fonética/IPA) - a saída é reescrever só o texto
-// MANDADO PRO ÁUDIO (nunca o que aparece na tela) pra forçar a pronúncia
-// mais comum em frases simples de aluno, usando grafia alternativa sem
-// ambiguidade (ex: "liv" sempre lê curto, tipo "give", nunca longo, tipo
-// "five"). Lista deliberadamente pequena e conservadora - cada entrada
-// exige confiança de que a grafia alternativa não introduz OUTRO erro;
-// crescer conforme mais casos forem reportados, não adivinhar à toa.
-const HETERONIMOS_INGLES_RESPELL = {
-    "live": "liv",     // verbo "morar" (mais comum em frase de aluno) - não "ao vivo"
-    "read": "reed",    // presente "ler" - não o passado (mesma grafia, "red")
-    "lead": "leed",    // verbo "liderar/guiar" - não o metal "chumbo"
-};
-
-// Tira pontuação só das BORDAS de cada palavra (preserva hífen/apóstrofo
-// internos de palavras compostas) antes de mandar pro TTS - maximiza o
-// reaproveitamento do cache global de áudio (ver api/OpenAiTts.php, hash =
-// md5(texto+idioma+voz), compartilhado entre TODOS os usuários) entre frases
-// diferentes que tenham a mesma palavra com pontuação de borda diferente
-// (ex: "Cześć," vs "Cześć?" vs "Cześć" viram a mesma chamada/cache).
+// Heterônimos do inglês (ex: "live" verbo /lɪv/ "eu moro" x "live" adjetivo
+// /laɪv/ "ao vivo") não são mais resolvidos aqui com um truque de grafia -
+// ver api/GoogleTts.php::HETERONIMOS_IPA, que agora usa o fonema IPA de
+// verdade via SSML <phoneme> (Google Cloud TTS suporta, a OpenAI não
+// suportava). Essa função só tira pontuação das BORDAS de cada palavra
+// (preserva hífen/apóstrofo internos de palavras compostas) antes de mandar
+// pro TTS - maximiza o reaproveitamento do cache global de áudio (ver
+// api/GoogleTts.php, hash = md5(texto+idioma+voz), compartilhado entre
+// TODOS os usuários) entre frases diferentes que tenham a mesma palavra com
+// pontuação de borda diferente (ex: "Cześć," vs "Cześć?" vs "Cześć" viram a
+// mesma chamada/cache).
 function normalizarPalavraParaAudio(texto) {
     const normalizado = texto.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "");
-    const semAcento = normalizado || texto;
-    const respell = HETERONIMOS_INGLES_RESPELL[semAcento.toLowerCase()];
-    if (!respell) return semAcento;
-    // Preserva a capitalização original (início de frase etc.)
-    return semAcento[0] === semAcento[0].toUpperCase()
-        ? respell[0].toUpperCase() + respell.slice(1)
-        : respell;
+    return normalizado || texto;
 }
 
 export default function TreinoPalavras() {

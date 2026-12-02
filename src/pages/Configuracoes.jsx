@@ -14,14 +14,15 @@ import PremiumModal from "../components/PremiumModal";
 const QUANTIDADE_FRASES_MIN = 1;
 const QUANTIDADE_FRASES_MAX = 8;
 
-// valores trocados pra vozes do tts-1-hd (ver api/OpenAiTts.php) - coral e
-// ash eram só do gpt-4o-mini-tts, não existem nesse modelo. shimmer e echo
-// mantêm o mesmo par feminino/masculino nos nomes amigáveis (Emma/Michael).
+// Reduzido de 4 pra 2 opções (decisão explícita do usuário, migração pra
+// Google Cloud TTS) - "nova" (feminina) e "echo" (masculina) continuam
+// sendo os mesmos 2 valores válidos de sempre no banco
+// (Configuracoes::VOZES_TTS_VALIDAS), só "shimmer"/"onyx" saíram da UI
+// (ver migration_voz_tts_binaria.sql, que migra quem já tinha escolhido um
+// desses dois pro par equivalente).
 const VOZES_TTS = [
-    { valor: "shimmer", emoji: "👩", nome: "Emma" },
-    { valor: "nova", emoji: "👩", nome: "Sophia" },
-    { valor: "onyx", emoji: "👨", nome: "David" },
-    { valor: "echo", emoji: "👨", nome: "Michael" },
+    { valor: "nova", emoji: "👩", nomeKey: "voice_female" },
+    { valor: "echo", emoji: "👨", nomeKey: "voice_male" },
 ];
 
 const VELOCIDADES_TTS = [0.75, 1.00, 1.25, 1.50];
@@ -979,7 +980,7 @@ export default function Configuracoes() {
                                                     {voz.emoji}
                                                 </span>
                                                 <span className={`flex-1 text-left text-sm font-medium ${selecionada ? "text-[#4cb8c4]" : "text-gray-300"}`}>
-                                                    {voz.nome}
+                                                    {t(voz.nomeKey)}
                                                 </span>
                                                 {selecionada && (
                                                     <Check className="w-4 h-4 text-[#4cb8c4] shrink-0" />

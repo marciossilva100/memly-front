@@ -128,6 +128,20 @@ export default function TreinoPalavras() {
         }
     }, [tokens.length, index, frases.length, id, navigate]);
 
+    // Toca a frase completa como confirmação assim que o usuário acerta a
+    // última palavra - só uma vez por frase (dispara quando fraseCompleta
+    // passa de false pra true, não de novo em re-renders seguintes
+    // enquanto ela continua true). Se o usuário clicar numa palavra
+    // avulsa logo em seguida (pra ouvir de novo), esse clique cancela essa
+    // reprodução - mesmo comportamento de "o clique mais recente sempre
+    // vence" usado em todo o app (ver cancelarAudioAtual em
+    // audioPlayer.js), não é um bug, é consistente com o resto do app.
+    useEffect(() => {
+        if (!fraseCompleta) return;
+        playAudio(frases[index].texto_traduzido, user, false, null, false, false, null, "verso");
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [fraseCompleta]);
+
     function handleClickPalavra(par) {
         if (erroId !== null || acertoId !== null) return;
 

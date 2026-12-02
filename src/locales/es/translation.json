@@ -346,6 +346,7 @@
   "training_finished": "🎉 Entrenamiento finalizado",
   "word_bank_instruction": "Toca las palabras en el orden correcto para formar la frase. Toca una palabra para escuchar su pronunciación.",
   "skip_word_bank": "Saltar",
+  "listen_full_sentence": "Escuchar la frase completa",
   "what_do_you_want_to_say": "¿Qué quieres decir en inglés?",
   "type_how_you_would_say": "Escribe cómo dirías esta frase.",
   "you_typed": "Escribiste:",

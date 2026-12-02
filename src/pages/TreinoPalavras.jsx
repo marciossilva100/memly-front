@@ -3,7 +3,7 @@ import { useState, useEffect, useMemo } from "react";
 import { playAudio, pararAudio, preloadAudio } from "../utils/audioPlayer";
 import { useAuth } from "../context/AuthContext";
 import { useTranslation } from "react-i18next";
-import { Gauge } from "lucide-react";
+import { Gauge, Volume2 } from "lucide-react";
 import ModalVelocidadeTreino from "../components/ModalVelocidadeTreino";
 import imgChapeuFormatura from "../assets/img/chapeu_formatura.png"
 
@@ -258,7 +258,7 @@ export default function TreinoPalavras() {
             <div className="flex justify-end mb-2">
                 <button
                     type="button"
-                    onClick={() => navigate(`/digitartexto/${id}/learn`)}
+                    onClick={handleProximo}
                     className="text-gray-400 text-xs underline"
                 >
                     {t("skip_word_bank")}
@@ -313,7 +313,15 @@ export default function TreinoPalavras() {
             </div>
 
             {fraseCompleta && (
-                <div className="absolute bottom-6 left-6 right-6">
+                <div className="absolute bottom-6 left-6 right-6 flex flex-col gap-2">
+                    <button
+                        type="button"
+                        onClick={() => playAudio(frases[index].texto_traduzido, user, false, null, false, false, null, "verso")}
+                        className="w-full px-6 py-3 rounded-full border border-[#4cb8c4] text-[#4cb8c4] hover:bg-[#4cb8c4]/10 font-medium text-[16px] transition-colors flex items-center justify-center gap-2"
+                    >
+                        <Volume2 className="w-5 h-5" />
+                        {t("listen_full_sentence")}
+                    </button>
                     <button
                         type="button"
                         onClick={handleProximo}

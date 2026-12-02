@@ -211,6 +211,16 @@ export default function TreinoPalavras() {
                 />
             </div>
 
+            <div className="flex justify-end mb-2">
+                <button
+                    type="button"
+                    onClick={() => navigate(`/digitartexto/${id}/learn`)}
+                    className="text-gray-400 text-xs underline"
+                >
+                    {t("skip_word_bank")}
+                </button>
+            </div>
+
             <p className="text-gray-300 text-sm text-center mb-4">
                 {t("word_bank_instruction")}
             </p>

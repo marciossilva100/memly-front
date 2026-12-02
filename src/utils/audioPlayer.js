@@ -460,16 +460,25 @@ async function buscarAudiosPadrao(cleanText, voiceLang) {
 // quando o usuário clicar em "Ouvir". Mesma regra de elegibilidade de voz
 // natural que playAudio - se o limite da voz natural já tiver sido
 // atingido (ou der erro), pré-carrega a voz padrão também, como fallback.
-export function preloadAudio(text, user, lang = null, forcarVozPadrao = false) {
+// lado (opcional): mesmo parâmetro de playAudio - precisa chegar aqui
+// também pros contextos "sem limite" (ver tts.php) valerem igual no
+// preload, não só no play explícito. Achado implementando o preload de
+// TreinoPalavras: sem isso, pré-carregar as palavras do banco consumia a
+// cota de voz natural (inclusive as 10 vitalícias do limitado) por trás,
+// mesmo que o usuário nunca chegasse a clicar em boa parte delas.
+export function preloadAudio(text, user, lang = null, forcarVozPadrao = false, lado = null) {
     if (!text || !user) return;
 
-    forcarVozPadrao = forcarVozPadrao || !vozNaturalDisponivelParaIdioma(user);
+    forcarVozPadrao = forcarVozPadrao || !vozNaturalDisponivelParaIdioma(user, lado);
 
     const voiceLang = lang || user?.learning_language;
 
-    if (!forcarVozPadrao && !cotaNaturalEsgotada(user) && !limiteReproducoesLimitadoAtingido(user) && (user.plano === 1 || user.plano === 3)) {
+    const ladoTreinoPalavra = lado === "treinoPalavra";
+    const semLimiteNatural = ladoTreinoPalavra;
+
+    if (!forcarVozPadrao && (semLimiteNatural || (!cotaNaturalEsgotada(user) && !limiteReproducoesLimitadoAtingido(user))) && (user.plano === 1 || user.plano === 3)) {
         const chaveNatural = chaveCacheAudio("natural", voiceLang, text);
-        const promiseNatural = obterOuBuscarAudio(chaveNatural, () => gerarAudio(text, true, null, voiceLang));
+        const promiseNatural = obterOuBuscarAudio(chaveNatural, () => gerarAudio(text, true, ladoTreinoPalavra ? "treino_palavra" : null, voiceLang));
 
         promiseNatural.then((resultado) => {
             if (resultado?.limiteAtingido) {

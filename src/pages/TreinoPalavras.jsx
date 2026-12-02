@@ -1,6 +1,6 @@
 import { useParams, useNavigate } from "react-router-dom";
 import { useState, useEffect, useMemo } from "react";
-import { playAudio, pararAudio } from "../utils/audioPlayer";
+import { playAudio, pararAudio, preloadAudio } from "../utils/audioPlayer";
 import { useAuth } from "../context/AuthContext";
 import { useTranslation } from "react-i18next";
 import { Gauge } from "lucide-react";
@@ -118,6 +118,31 @@ export default function TreinoPalavras() {
     const bancoRestante = bancoPalavras.filter(p => p.indiceOriginal >= proximoEsperado);
     const palavrasRespondidas = tokens.slice(0, proximoEsperado);
     const fraseCompleta = tokens.length > 0 && proximoEsperado === tokens.length;
+
+    // Pré-carrega o áudio de cada palavra da frase ATUAL e da PRÓXIMA assim
+    // que elas ficam conhecidas - sem isso, cada clique era uma chamada fria
+    // à API de voz (medido: 1 a 3 segundos no Google Cloud TTS pra uma
+    // palavra nunca pedida antes), perceptível demais pra uma mecânica de
+    // "toque pra ouvir". A frase ATUAL começa a pré-carregar assim que
+    // aparece na tela (ainda dá tempo até o primeiro clique); a PRÓXIMA
+    // pré-carrega em segundo plano enquanto o usuário ainda está resolvendo
+    // a atual (vários segundos de folga, várias palavras pra clicar) - na
+    // prática, só a primeiríssima frase da sessão tende a sentir alguma
+    // demora. Set (não array) evita pré-carregar a mesma palavra 2x numa
+    // frase com repetição (ex: "o gato e o cão").
+    useEffect(() => {
+        if (!frases.length) return;
+
+        const preloadarFrase = (i) => {
+            const texto = frases[i]?.texto_traduzido || "";
+            const palavras = new Set(texto.split(/\s+/).filter(Boolean).map(normalizarPalavraParaAudio));
+            palavras.forEach((palavra) => preloadAudio(palavra, user, null, false, "treinoPalavra"));
+        };
+
+        preloadarFrase(index);
+        preloadarFrase(index + 1);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [frases, index]);
 
     // Frase sem palavra alguma (texto_traduzido vazio/só espaços, dado
     // ruim) - sem clique possível pra decidir nada, nunca avançaria sozinha.

@@ -4,7 +4,7 @@ import { translateText } from "../services/translateText"
 import { useAuth } from "../context/AuthContext";
 import { dispatchPremiumLimitHit } from "../hooks/usePremiumLimitListener";
 import { Play, PlayCircle, PlaySquare, Repeat, Check, Crown, Bot, Loader2 } from "lucide-react";
-import { playAudio, vozNaturalConfiavelParaTextoIsolado } from "../utils/audioPlayer";
+import { playAudio } from "../utils/audioPlayer";
 import { containsProfanity } from "../utils/contentFilter";
 import { useTranslation } from "react-i18next";
 
@@ -285,7 +285,7 @@ export default function ModalPhrase({ openPhrase, setOpenPhrase, category, listP
                                     ) : (
                                         <PlayCircle className="text-[#4cb8c4] cursor-pointer" onClick={() => {
                                             setBuscandoAudio(true);
-                                            playAudio(translatedPhrase, user, false, null, !vozNaturalConfiavelParaTextoIsolado(user), false, () => setBuscandoAudio(false), "verso")
+                                            playAudio(translatedPhrase, user, false, null, false, false, () => setBuscandoAudio(false), "verso")
                                                 .finally(() => setBuscandoAudio(false));
                                         }} />
                                     )

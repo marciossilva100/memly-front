@@ -1,6 +1,6 @@
 import { useParams, useNavigate } from "react-router-dom";
 import { useState, useEffect, useMemo } from "react";
-import { playAudio, pararAudio, vozNaturalConfiavelParaTextoIsolado } from "../utils/audioPlayer";
+import { playAudio, pararAudio } from "../utils/audioPlayer";
 import { useAuth } from "../context/AuthContext";
 import { useTranslation } from "react-i18next";
 import { Gauge } from "lucide-react";
@@ -131,15 +131,11 @@ export default function TreinoPalavras() {
     function handleClickPalavra(par) {
         if (erroId !== null || acertoId !== null) return;
 
-        // forcarVozPadrao=true: testado direto na API - a voz natural
-        // (OpenAI tts-1-hd) às vezes erra feio uma palavra ISOLADA e curta
-        // (sem contexto de frase pra se guiar), chegando a pronunciar outra
-        // coisa completamente diferente (confirmado transcrevendo o áudio
-        // de volta com Whisper - "kosztuje" saiu como frases aleatórias em
-        // várias vozes). A voz padrão (Google) é mais confiável nesse caso
-        // específico de palavra avulsa - prioriza correção de pronúncia
-        // sobre naturalidade aqui.
-        playAudio(normalizarPalavraParaAudio(par.texto), user, false, null, !vozNaturalConfiavelParaTextoIsolado(user), false, null, "treinoPalavra");
+        // Voz natural só pra quem está aprendendo inglês/espanhol (regra
+        // global, ver vozNaturalDisponivelParaIdioma em audioPlayer.js) -
+        // qualquer outro idioma cai na voz padrão automaticamente, sem
+        // precisar de nada especial aqui.
+        playAudio(normalizarPalavraParaAudio(par.texto), user, false, null, false, false, null, "treinoPalavra");
 
         if (par.indiceOriginal === proximoEsperado) {
             // Segura a palavra no banco mais um instante, com o flash
@@ -234,7 +230,7 @@ export default function TreinoPalavras() {
                         key={i}
                         type="button"
                         onClick={() => {
-                            playAudio(normalizarPalavraParaAudio(palavra), user, false, null, !vozNaturalConfiavelParaTextoIsolado(user), false, null, "treinoPalavra");
+                            playAudio(normalizarPalavraParaAudio(palavra), user, false, null, false, false, null, "treinoPalavra");
                         }}
                         className="px-3 py-1.5 rounded-full bg-[#4cb8c4]/20 border border-[#4cb8c4]/50 text-[#8fdce6] text-sm hover:bg-[#4cb8c4]/30 transition-colors"
                     >

@@ -3,7 +3,7 @@ import { useState, useEffect, useMemo } from "react";
 import { playAudio, pararAudio, preloadAudio } from "../utils/audioPlayer";
 import { useAuth } from "../context/AuthContext";
 import { useTranslation } from "react-i18next";
-import { Gauge, Volume, Loader2, RefreshCw } from "lucide-react";
+import { Gauge, Volume, Loader2 } from "lucide-react";
 import ModalVelocidadeTreino from "../components/ModalVelocidadeTreino";
 import imgChapeuFormatura from "../assets/img/chapeu_formatura.png"
 
@@ -139,14 +139,29 @@ export default function TreinoPalavras() {
     useEffect(() => {
         if (!frases.length) return;
 
-        const preloadarFrase = (i) => {
+        const preloadarPalavras = (i) => {
             const texto = frases[i]?.texto_traduzido || "";
             const palavras = new Set(texto.split(/\s+/).filter(Boolean).map(normalizarPalavraParaAudio));
             palavras.forEach((palavra) => preloadAudio(palavra, user, null, false, "treinoPalavra"));
         };
 
-        preloadarFrase(index);
-        preloadarFrase(index + 1);
+        preloadarPalavras(index);
+        preloadarPalavras(index + 1);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [frases, index]);
+
+    // Pré-carrega a frase INTEIRA (não palavra por palavra) assim que ela
+    // aparece na tela, com o mesmo contexto "verso" (cota normal) que o
+    // autoplay de confirmação abaixo vai usar - sem isso, completar o banco
+    // de palavras disparava a MESMA latência fria de 1-3s do Google TTS,
+    // só que numa frase inteira (perceptível, usuário reclamou). Só a frase
+    // ATUAL (não a próxima) - a próxima só é pré-carregada se o usuário
+    // realmente chegar nela (troca de index dispara esse efeito de novo),
+    // pra não gastar cota de quem usa "Pular" sem nunca ouvir a confirmação.
+    useEffect(() => {
+        const texto = frases[index]?.texto_traduzido;
+        if (!texto) return;
+        preloadAudio(texto, user, null, false, "verso");
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [frases, index]);
 
@@ -210,6 +225,8 @@ export default function TreinoPalavras() {
     // reprodução em andamento) e tirava do usuário a decisão de quando sair
     // da tela. Sem reprodução automática de frase completa aqui.
     function handleProximo() {
+        pararAudio();
+
         if (index === frases.length - 1) {
             navigate(`/digitartexto/${id}/learn`);
         } else {
@@ -277,20 +294,39 @@ export default function TreinoPalavras() {
                 {t("word_bank_instruction")}
             </p>
 
-            <div
-                onClick={() => {
-                    if (fraseCompleta) setCardVirado(prev => !prev);
-                }}
-                className={`relative rounded-xl p-5 mb-6 ${fraseCompleta ? "cursor-pointer" : ""}`}
-                style={{ background: "linear-gradient(135deg, #233245, #0d1425)" }}
-            >
-                <p className="text-white text-lg text-center">
-                    {cardVirado ? frases[index]?.texto_traduzido : frases[index]?.texto_nativo}
-                </p>
-                {fraseCompleta && (
-                    <div className="absolute right-0 top-0 mt-3 me-3">
-                        <RefreshCw className="w-4 h-4 text-white/60" />
+            {/* Mesmo mecanismo de flip 3D usado em Perguntas.jsx/TraducaoReversa.jsx
+                (ver .card-cresce-com-texto em index.css - cresce com o texto, sem
+                altura fixa). Só vira depois de completar o banco de palavras. */}
+            <div className="perspective flex justify-center">
+                <div className="flashcard w-full">
+                    <div
+                        onClick={() => {
+                            if (fraseCompleta) setCardVirado(prev => !prev);
+                        }}
+                        className={`card card-cresce-com-texto w-full h-full ${cardVirado ? "flip" : ""} ${fraseCompleta ? "cursor-pointer" : ""}`}
+                    >
+                        <div
+                            className="card-front rounded-xl p-5"
+                            style={{ background: "linear-gradient(135deg, #233245, #0d1425)" }}
+                        >
+                            <p className="text-white text-lg text-center">
+                                {frases[index]?.texto_nativo}
+                            </p>
+                        </div>
+                        <div
+                            className="card-back rounded-xl p-5"
+                            style={{ background: "linear-gradient(135deg, #0d1425, #233245)" }}
+                        >
+                            <p className="text-white text-lg text-center">
+                                {frases[index]?.texto_traduzido}
+                            </p>
+                        </div>
                     </div>
+                </div>
+            </div>
+            <div className="h-4 flex items-center justify-center mt-2 mb-6">
+                {fraseCompleta && (
+                    <p className="text-center text-gray-500 text-xs">{t("tap_card_to_flip")}</p>
                 )}
             </div>
 

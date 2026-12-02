@@ -281,8 +281,8 @@ export default function TreinoPalavras() {
                 </p>
             </div>
 
-            {fraseCompleta && (
-                <div className="text-center flex justify-center mb-6">
+            <div className="h-9 flex items-center justify-center mb-6">
+                {fraseCompleta && (
                     <button
                         type="button"
                         disabled={buscandoAudio}
@@ -297,8 +297,8 @@ export default function TreinoPalavras() {
                         {buscandoAudio ? <Loader2 className="w-4 h-4 animate-spin" /> : <Volume className="w-4 h-4" />}
                         {buscandoAudio ? t("generating_audio") : t("listen")}
                     </button>
-                </div>
-            )}
+                )}
+            </div>
 
             <div className="flex flex-wrap justify-center gap-1.5 min-h-[2.5rem] mb-6">
                 {palavrasRespondidas.map((palavra, i) => (

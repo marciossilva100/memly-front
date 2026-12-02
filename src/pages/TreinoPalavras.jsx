@@ -3,7 +3,7 @@ import { useState, useEffect, useMemo } from "react";
 import { playAudio, pararAudio, preloadAudio } from "../utils/audioPlayer";
 import { useAuth } from "../context/AuthContext";
 import { useTranslation } from "react-i18next";
-import { Gauge, Volume2 } from "lucide-react";
+import { Gauge, Volume, Loader2 } from "lucide-react";
 import ModalVelocidadeTreino from "../components/ModalVelocidadeTreino";
 import imgChapeuFormatura from "../assets/img/chapeu_formatura.png"
 
@@ -34,6 +34,7 @@ export default function TreinoPalavras() {
     const [index, setIndex] = useState(0);
     const [loading, setLoading] = useState(true);
     const [velocidadeModalAberto, setVelocidadeModalAberto] = useState(false);
+    const [buscandoAudio, setBuscandoAudio] = useState(false);
 
     // Quantas palavras, na ordem certa, já foram capturadas pra essa frase -
     // como a mecânica é estritamente sequencial (só avança clicando a
@@ -255,14 +256,16 @@ export default function TreinoPalavras() {
                 />
             </div>
 
-            <div className="flex justify-end mb-2">
-                <button
-                    type="button"
-                    onClick={handleProximo}
-                    className="text-gray-400 text-xs underline"
-                >
-                    {t("skip_word_bank")}
-                </button>
+            <div className="flex justify-end mb-2 min-h-[1.25rem]">
+                {!fraseCompleta && (
+                    <button
+                        type="button"
+                        onClick={handleProximo}
+                        className="text-gray-400 text-xs underline"
+                    >
+                        {t("skip_word_bank")}
+                    </button>
+                )}
             </div>
 
             <p className="text-gray-300 text-sm text-center mb-4">
@@ -277,6 +280,25 @@ export default function TreinoPalavras() {
                     {frases[index]?.texto_nativo}
                 </p>
             </div>
+
+            {fraseCompleta && (
+                <div className="text-center flex justify-center mb-6">
+                    <button
+                        type="button"
+                        disabled={buscandoAudio}
+                        onClick={(e) => {
+                            e.preventDefault();
+                            setBuscandoAudio(true);
+                            playAudio(frases[index].texto_traduzido, user, false, null, false, false, () => setBuscandoAudio(false), "verso")
+                                .finally(() => setBuscandoAudio(false));
+                        }}
+                        className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#4cb8c4]/10 border border-[#4cb8c4]/30 text-[#4cb8c4] text-xs hover:bg-[#4cb8c4]/20 transition-colors disabled:opacity-70"
+                    >
+                        {buscandoAudio ? <Loader2 className="w-4 h-4 animate-spin" /> : <Volume className="w-4 h-4" />}
+                        {buscandoAudio ? t("generating_audio") : t("listen")}
+                    </button>
+                </div>
+            )}
 
             <div className="flex flex-wrap justify-center gap-1.5 min-h-[2.5rem] mb-6">
                 {palavrasRespondidas.map((palavra, i) => (
@@ -313,15 +335,7 @@ export default function TreinoPalavras() {
             </div>
 
             {fraseCompleta && (
-                <div className="absolute bottom-6 left-6 right-6 flex flex-col gap-2">
-                    <button
-                        type="button"
-                        onClick={() => playAudio(frases[index].texto_traduzido, user, false, null, false, false, null, "verso")}
-                        className="w-full px-6 py-3 rounded-full border border-[#4cb8c4] text-[#4cb8c4] hover:bg-[#4cb8c4]/10 font-medium text-[16px] transition-colors flex items-center justify-center gap-2"
-                    >
-                        <Volume2 className="w-5 h-5" />
-                        {t("listen_full_sentence")}
-                    </button>
+                <div className="absolute bottom-6 left-6 right-6">
                     <button
                         type="button"
                         onClick={handleProximo}

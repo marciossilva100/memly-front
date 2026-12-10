@@ -345,7 +345,7 @@
   "training_finished": "🎉 Entraînement terminé",
   "word_bank_instruction": "Touchez les mots dans le bon ordre pour former la phrase. Touchez un mot pour entendre sa prononciation.",
   "skip_word_bank": "Passer",
-  "what_do_you_want_to_say": "Que voulez-vous dire en anglais ?",
+  "what_do_you_want_to_say": "Que voulez-vous dire en {{idioma}} ?",
   "type_how_you_would_say": "Écrivez comment vous diriez cette phrase.",
   "you_typed": "Vous avez écrit :",
   "type_your_answer_placeholder": "Écrivez votre réponse ici...",

@@ -347,7 +347,7 @@
   "training_finished": "🎉 Treino finalizado",
   "word_bank_instruction": "Toque nas palavras na ordem certa para montar a frase. Toque em uma palavra para ouvir sua pronúncia.",
   "skip_word_bank": "Pular",
-  "what_do_you_want_to_say": "O que você quer dizer em inglês?",
+  "what_do_you_want_to_say": "O que você quer dizer em {{idioma}}?",
   "type_how_you_would_say": "Digite como você falaria essa frase.",
   "you_typed": "Você digitou:",
   "type_your_answer_placeholder": "Digite sua resposta aqui...",

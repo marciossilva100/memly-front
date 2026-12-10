@@ -345,7 +345,7 @@
   "training_finished": "🎉 Training abgeschlossen",
   "word_bank_instruction": "Tippe die Wörter in der richtigen Reihenfolge an, um den Satz zu bilden. Tippe auf ein Wort, um seine Aussprache zu hören.",
   "skip_word_bank": "Überspringen",
-  "what_do_you_want_to_say": "Was möchtest du auf Englisch sagen?",
+  "what_do_you_want_to_say": "Was möchtest du auf {{idioma}} sagen?",
   "type_how_you_would_say": "Gib ein, wie du diesen Satz sagen würdest.",
   "you_typed": "Du hast eingegeben:",
   "type_your_answer_placeholder": "Gib hier deine Antwort ein...",

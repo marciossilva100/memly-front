@@ -347,7 +347,7 @@
   "training_finished": "🎉 Training finished",
   "word_bank_instruction": "Tap the words in the right order to build the sentence. Tap a word to hear its pronunciation.",
   "skip_word_bank": "Skip",
-  "what_do_you_want_to_say": "What do you want to say in English?",
+  "what_do_you_want_to_say": "What do you want to say in {{idioma}}?",
   "type_how_you_would_say": "Type how you would say this phrase.",
   "you_typed": "You typed:",
   "type_your_answer_placeholder": "Type your answer here...",

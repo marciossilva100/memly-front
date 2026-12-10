@@ -345,7 +345,7 @@
   "training_finished": "🎉 トレーニング終了",
   "word_bank_instruction": "正しい順番で単語をタップして文を作りましょう。単語をタップすると発音が聞けます。",
   "skip_word_bank": "スキップ",
-  "what_do_you_want_to_say": "英語で何と言いたいですか？",
+  "what_do_you_want_to_say": "{{idioma}}で何と言いたいですか？",
   "type_how_you_would_say": "このフレーズをどう言うか入力してください。",
   "you_typed": "入力内容：",
   "type_your_answer_placeholder": "ここに回答を入力してください...",

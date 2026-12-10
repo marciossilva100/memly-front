@@ -593,7 +593,7 @@ export default function DigitarTexto() {
                     <div className="justify-start mb-4 [@media(max-height:700px)]:mb-2 w-full">
 
                         <h2 className="text-white text-lg [@media(max-height:700px)]:text-base">
-                            {t("what_do_you_want_to_say")}
+                            {t("what_do_you_want_to_say", { idioma: t(user?.learning_language) })}
                         </h2>
 
                         <span className="text-white text-sm">

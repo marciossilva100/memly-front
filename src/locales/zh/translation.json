@@ -345,7 +345,7 @@
   "training_finished": "🎉 训练完成",
   "word_bank_instruction": "按正确顺序点击单词组成句子。点击单词可以听发音。",
   "skip_word_bank": "跳过",
-  "what_do_you_want_to_say": "你想用英语说什么？",
+  "what_do_you_want_to_say": "你想用{{idioma}}说什么？",
   "type_how_you_would_say": "输入你会如何表达这句话。",
   "you_typed": "你输入的是：",
   "type_your_answer_placeholder": "在此输入你的答案...",

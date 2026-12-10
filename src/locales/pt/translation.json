@@ -500,6 +500,7 @@
   "dont_know_button": "Não sei",
   "feedback_label": "Feedback",
   "ideal_answer_label": "Resposta ideal",
+  "example_answer_label": "Exemplo de resposta",
   "ask_doubt_button": "Tirar dúvida sobre essa pergunta",
   "doubt_chat_title": "Tirar dúvida",
   "doubt_chat_empty": "Pergunte algo sobre essa pergunta, se tiver dúvida.",

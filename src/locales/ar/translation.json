@@ -498,6 +498,7 @@
   "dont_know_button": "لا أعرف",
   "feedback_label": "الملاحظات",
   "ideal_answer_label": "الإجابة المثالية",
+  "example_answer_label": "مثال على الإجابة",
   "ask_doubt_button": "اطرح سؤالاً حول هذا السؤال",
   "doubt_chat_title": "طرح سؤال",
   "doubt_chat_empty": "اسأل عن أي شيء يخص هذا السؤال إذا كان لديك شك.",

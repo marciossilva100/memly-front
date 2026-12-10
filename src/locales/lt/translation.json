@@ -500,6 +500,7 @@
   "dont_know_button": "Nežinau",
   "feedback_label": "Atsiliepimas",
   "ideal_answer_label": "Idealus atsakymas",
+  "example_answer_label": "Atsakymo pavyzdys",
   "ask_doubt_button": "Užduoti klausimą apie šį klausimą",
   "doubt_chat_title": "Užduoti klausimą",
   "doubt_chat_empty": "Jei turite abejonių, paklauskite ko nors apie šį klausimą.",

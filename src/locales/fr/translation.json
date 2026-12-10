@@ -498,6 +498,7 @@
   "dont_know_button": "Je ne sais pas",
   "feedback_label": "Retour",
   "ideal_answer_label": "Réponse idéale",
+  "example_answer_label": "Exemple de réponse",
   "ask_doubt_button": "Poser une question sur cette question",
   "doubt_chat_title": "Poser une question",
   "doubt_chat_empty": "Posez une question sur cette question, si vous avez un doute.",

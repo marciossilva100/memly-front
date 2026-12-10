@@ -498,6 +498,7 @@
   "dont_know_button": "我不知道",
   "feedback_label": "反馈",
   "ideal_answer_label": "理想答案",
+  "example_answer_label": "回答示例",
   "ask_doubt_button": "对这道题提问",
   "doubt_chat_title": "提问",
   "doubt_chat_empty": "如果有疑问,可以就这道题提问。",

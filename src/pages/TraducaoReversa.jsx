@@ -1,5 +1,5 @@
-import { useState, useEffect, useRef } from "react"
-import { Volume2, Mic, Square, RotateCcw, History, SkipForward, Send, Languages, Ban, AlertCircle, Keyboard, Loader2, Check, ArrowRight, Sparkles, Tag } from "lucide-react";
+import { useState, useEffect, useRef, useMemo } from "react"
+import { Volume2, Mic, Square, RotateCcw, History, SkipForward, Send, Languages, Ban, AlertCircle, Keyboard, Loader2, Check, ArrowRight, Sparkles, Tag, Lightbulb } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { playAudio, pararAudio } from "../utils/audioPlayer";
 import { useAuth } from "../context/AuthContext";
@@ -51,6 +51,12 @@ export default function TraducaoReversa() {
     const [naoSeiClicado, setNaoSeiClicado] = useState(false)
     const [traducaoGabarito, setTraducaoGabarito] = useState('')
     const [categoriaUsadaNome, setCategoriaUsadaNome] = useState(null)
+    const [nivelIniciante, setNivelIniciante] = useState(false)
+    // Só existe quando nivel_iniciante=true (backend só devolve pro
+    // iniciante) - dica opcional em palavras embaralhadas, diferente de
+    // traducaoGabarito (gabarito completo, só depois de "Não sei").
+    const [gabaritoDica, setGabaritoDica] = useState('')
+    const [mostrarDicaPalavras, setMostrarDicaPalavras] = useState(false)
     const [flipped, setFlipped] = useState(false)
     const jaBuscou = useRef(false);
     const navigate = useNavigate();
@@ -64,6 +70,33 @@ export default function TraducaoReversa() {
     const [isPremiumModalOpen, setIsPremiumModalOpen] = useState(false);
     const [motivoPremium, setMotivoPremium] = useState(null);
     const API_URL = import.meta.env.VITE_API_URL;
+
+    // Palavras do gabarito embaralhadas - mesmo algoritmo de
+    // DigitarTexto.jsx (seed determinístico, não Math.random() direto, por
+    // regra react-hooks/purity). Só existe quando gabaritoDica vem
+    // preenchido (nivel_iniciante=true), senão fica vazio e o botão de
+    // dica some (gated por palavrasDica.length >= 3 na renderização).
+    const palavrasDica = useMemo(() => {
+        const texto = gabaritoDica || "";
+        const palavras = texto.split(/\s+/).filter(Boolean);
+
+        let seed = 0;
+        for (let i = 0; i < texto.length; i++) {
+            seed = (seed * 31 + texto.charCodeAt(i)) >>> 0;
+        }
+
+        function proximoAleatorio() {
+            seed = (seed * 1664525 + 1013904223) >>> 0;
+            return seed / 4294967296;
+        }
+
+        for (let i = palavras.length - 1; i > 0; i--) {
+            const j = Math.floor(proximoAleatorio() * (i + 1));
+            [palavras[i], palavras[j]] = [palavras[j], palavras[i]];
+        }
+
+        return palavras;
+    }, [gabaritoDica]);
 
     // Seletor de categoria (só aparece 1x por dia, mesmo padrão de
     // treinoIA.jsx/Perguntas.jsx) - obrigatório escolher ao menos 1
@@ -97,6 +130,8 @@ export default function TraducaoReversa() {
         setTraducaoGabarito('');
         setFlipped(false);
         setCategoriaUsadaNome(null);
+        setGabaritoDica('');
+        setMostrarDicaPalavras(false);
         limpar();
 
         const query = categoriaIds?.length > 0 ? `?category_ids=${categoriaIds.join(',')}` : '';
@@ -147,6 +182,8 @@ export default function TraducaoReversa() {
                 setNumero(data.numero ?? null);
                 setTotal(data.total ?? null);
                 setCategoriaUsadaNome(data.categoria_usada_nome || null);
+                setNivelIniciante(!!data.nivel_iniciante);
+                setGabaritoDica(data.gabarito_dica || '');
             })
             .catch(err => {
                 console.error(err);
@@ -645,6 +682,35 @@ export default function TraducaoReversa() {
                             <p className="text-center text-gray-400 text-xs mt-4 mb-2">
                                 {t("translate_prompt_instruction", { idioma: idiomaAlvo })}
                             </p>
+                        )}
+
+                        {nivelIniciante && palavrasDica.length >= 3 && (
+                            <div className="flex flex-col items-center mb-3 gap-1.5">
+                                <button
+                                    type="button"
+                                    onClick={() => setMostrarDicaPalavras(prev => !prev)}
+                                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs transition-colors ${
+                                        mostrarDicaPalavras
+                                            ? "bg-[#4cb8c4]/10 border-[#4cb8c4]/30 text-[#4cb8c4]"
+                                            : "bg-gray-800/50 border-gray-700 text-gray-400 hover:bg-gray-700/50"
+                                    }`}
+                                >
+                                    <Lightbulb className="w-3.5 h-3.5" />
+                                    {t("hint_button")}
+                                </button>
+                                {mostrarDicaPalavras && (
+                                    <div className="flex flex-wrap justify-center gap-1.5 max-h-20 overflow-y-auto overscroll-contain scrollbar-hide">
+                                        {palavrasDica.map((palavra, i) => (
+                                            <span
+                                                key={i}
+                                                className="shrink-0 px-3 py-1 rounded-full bg-gray-800/50 border border-gray-700 text-gray-300 text-sm"
+                                            >
+                                                {palavra}
+                                            </span>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
                         )}
 
                         {/* card-cresce-com-texto (ver index.css) - texto/gabarito gerado por IA

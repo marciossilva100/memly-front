@@ -500,6 +500,7 @@
   "dont_know_button": "I don't know",
   "feedback_label": "Feedback",
   "ideal_answer_label": "Ideal answer",
+  "example_answer_label": "Example answer",
   "ask_doubt_button": "Ask a question about this prompt",
   "doubt_chat_title": "Ask a question",
   "doubt_chat_empty": "Ask something about this question, if you have doubts.",

@@ -40,6 +40,9 @@ export default function Perguntas() {
     const [questionTraducao, setQuestionTraducao] = useState('')
     const [questionDestacada, setQuestionDestacada] = useState(null)
     const [categoriaUsadaNome, setCategoriaUsadaNome] = useState(null)
+    const [nivelIniciante, setNivelIniciante] = useState(false)
+    const [exemploResposta, setExemploResposta] = useState('')
+    const [mostrarExemplo, setMostrarExemplo] = useState(false)
     const [mostrarVocabulario, setMostrarVocabulario] = useState(false)
     const [flipped, setFlipped] = useState(false)
     const [numeroPergunta, setNumeroPergunta] = useState(null)
@@ -105,6 +108,8 @@ export default function Perguntas() {
         setModoTexto(false);
         setRespostaTexto("");
         setCategoriaUsadaNome(null);
+        setMostrarExemplo(false);
+        setExemploResposta('');
         limpar();
 
         const query = categoriaIds?.length > 0 ? `?category_ids=${categoriaIds.join(',')}` : '';
@@ -156,6 +161,8 @@ export default function Perguntas() {
                 setNumeroPergunta(data.numero ?? null);
                 setTotalPerguntas(data.total ?? null);
                 setCategoriaUsadaNome(data.categoria_usada_nome || null);
+                setNivelIniciante(!!data.nivel_iniciante);
+                setExemploResposta(data.exemplo_resposta || '');
                 // O backend sempre devolve a(s) categoria(s) de fato usada(s)
                 // (da requisição ou da escolha de hoje já persistida) - sem
                 // isso, categoriasSelecionadas ficava [] a partir da 2ª
@@ -691,6 +698,29 @@ export default function Perguntas() {
                         </div>
                         {mostrarVocabulario && !questionDestacada.some(t => t.destaque) && (
                             <p className="text-gray-500 text-xs">{t("no_vocabulary_matched")}</p>
+                        )}
+                    </div>
+                )}
+
+                {nivelIniciante && exemploResposta && !resultado && (
+                    <div className="flex flex-col items-center mt-2 mb-4 gap-1.5">
+                        <button
+                            type="button"
+                            onClick={() => setMostrarExemplo(prev => !prev)}
+                            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs transition-colors ${
+                                mostrarExemplo
+                                    ? "bg-[#4cb8c4]/10 border-[#4cb8c4]/30 text-[#4cb8c4]"
+                                    : "bg-gray-800/50 border-gray-700 text-gray-400 hover:bg-gray-700/50"
+                            }`}
+                        >
+                            <Lightbulb className="w-3.5 h-3.5" />
+                            {t("hint_button")}
+                        </button>
+                        {mostrarExemplo && (
+                            <div className="w-full max-w-sm rounded-xl border border-gray-700 bg-gray-900/40 px-4 py-3">
+                                <p className="text-[#4cb8c4] text-xs mb-1 uppercase tracking-wide font-semibold">{t("example_answer_label")}</p>
+                                <p className="text-white leading-relaxed">{exemploResposta}</p>
+                            </div>
                         )}
                     </div>
                 )}

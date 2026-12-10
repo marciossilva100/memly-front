@@ -498,6 +498,7 @@
   "dont_know_button": "わかりません",
   "feedback_label": "フィードバック",
   "ideal_answer_label": "模範解答",
+  "example_answer_label": "回答例",
   "ask_doubt_button": "この問題について質問する",
   "doubt_chat_title": "質問する",
   "doubt_chat_empty": "疑問があれば、この問題について何か聞いてみましょう。",

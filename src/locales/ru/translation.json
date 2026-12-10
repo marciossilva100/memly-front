@@ -498,6 +498,7 @@
   "dont_know_button": "Я не знаю",
   "feedback_label": "Обратная связь",
   "ideal_answer_label": "Идеальный ответ",
+  "example_answer_label": "Пример ответа",
   "ask_doubt_button": "Задать вопрос об этом задании",
   "doubt_chat_title": "Задать вопрос",
   "doubt_chat_empty": "Задайте вопрос об этом задании, если есть сомнения.",

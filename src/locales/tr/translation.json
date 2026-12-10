@@ -498,6 +498,7 @@
   "dont_know_button": "Bilmiyorum",
   "feedback_label": "Geri bildirim",
   "ideal_answer_label": "İdeal cevap",
+  "example_answer_label": "Örnek cevap",
   "ask_doubt_button": "Bu soru hakkında bir şey sor",
   "doubt_chat_title": "Soru sor",
   "doubt_chat_empty": "Bu soruyla ilgili bir şüphen varsa sorabilirsin.",

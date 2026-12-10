@@ -498,6 +498,7 @@
   "dont_know_button": "मुझे नहीं पता",
   "feedback_label": "प्रतिक्रिया",
   "ideal_answer_label": "आदर्श उत्तर",
+  "example_answer_label": "उदाहरण उत्तर",
   "ask_doubt_button": "इस सवाल के बारे में पूछें",
   "doubt_chat_title": "सवाल पूछें",
   "doubt_chat_empty": "अगर कोई शंका है तो इस सवाल के बारे में कुछ पूछें।",

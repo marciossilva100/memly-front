@@ -679,7 +679,11 @@ export default function Perguntas() {
                     </div>
                 )}
 
-                {questionDestacada && !resultado && (
+                {/* Pro iniciante, a dica de exemplo de resposta (abaixo) já é o
+                    apoio principal - manter os dois "Dica" juntos na tela
+                    confunde e é redundante, por isso some aqui pra quem é
+                    iniciante (intermediário/avançado continuam vendo normal). */}
+                {questionDestacada && !resultado && !nivelIniciante && (
                     <div className="flex flex-col items-center mt-4 mb-4 gap-1.5">
                         <div className="relative">
                             <button

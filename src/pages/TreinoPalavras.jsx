@@ -189,6 +189,7 @@ export default function TreinoPalavras() {
     // audioPlayer.js), não é um bug, é consistente com o resto do app.
     useEffect(() => {
         if (!fraseCompleta) return;
+        setCardVirado(true);
         playAudio(frases[index].texto_traduzido, user, false, null, false, false, null, "verso");
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [fraseCompleta]);

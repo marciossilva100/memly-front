@@ -80,6 +80,12 @@ const CHAVE_VELOCIDADE_LADO = {
     // frente/verso - lá é sempre voz natural, configuração própria e
     // independente das duas acima (pedido explícito do usuário).
     vozNaturalIa: "zaldemy_velocidade_voz_natural_ia",
+    // Frase do Dia usa um "lado" próprio (vozNaturalIaFraseDoDia) pra
+    // controlar cota/contexto no backend (ver playAudio), mas a preferência
+    // de VELOCIDADE é a mesma configuração única de voz natural acima - sem
+    // essa entrada, o lookup caía em undefined e a Frase do Dia sempre
+    // tocava a 1.0x, ignorando a velocidade salva em Configurações.
+    vozNaturalIaFraseDoDia: "zaldemy_velocidade_voz_natural_ia",
     // Palavra isolada no banco de palavras (TreinoPalavras.jsx) - reaproveita
     // a MESMA preferência já configurada pro "verso" (mesmo conteúdo, idioma
     // que o usuário está aprendendo), não é uma configuração nova.
